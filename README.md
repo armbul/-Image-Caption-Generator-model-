@@ -1,59 +1,68 @@
-# Image caption generation: building a reproducible implementation
+# Image caption generation: a reproducible implementation
 
-This project is being developed in small, tested steps. The working component
-is an autoregressive caption decoder with greedy and beam search. It accepts
-next-token log probabilities from a caller-supplied model, ranks sequences, and
-reports whether each sequence reached its end token.
+This repository now has a small trainable image-conditioned caption decoder and
+model-independent greedy and beam search. The NumPy model learns from generated
+8x8 RGB squares, saves a checkpoint, reloads it, and generates color captions.
+It is a CPU smoke example, with no claim of real-image caption quality.
 
-The previous README described a VGG16/LSTM implementation, but the repository
-contained no implementation files when inspected on 2026-12-02. That architecture
-remains an idea, not an available trained model. There is currently no image
-encoder, training pipeline, dataset download, checkpoint, or image-caption metric.
+The earlier VGG16/LSTM description was a plan without implementation files.
+The implemented model is a tanh RNN with a learned projection of flattened pixels.
+There is no pretrained encoder, attention, real-image dataset, or external benchmark.
 
-## Run the working component
+## Run search without dependencies
 
-Python 3.10 or newer is sufficient. The decoder and tests use only the standard
-library. From the repository root:
+Python 3.10 or newer, from the repository root:
 
 ```bash
-python -m unittest discover -s tests -v
+python -m unittest discover -s tests -p test_search.py -v
 python -m captioning.demo
 ```
 
-The offline demo uses explicitly authored synthetic scores. Greedy search returns
-`a dog` with sequence probability 0.30; beam search of width two returns `dog`
-with probability 0.40. These are arithmetic checks, not caption-quality results.
-No image is supplied to the demo.
+The original search demo uses authored conditional scores, with no images or
+trained model. It returns greedy `a dog` with probability 0.30 and beam `dog`
+with probability 0.40. Those numbers are arithmetic checks.
 
-For optional installation into a virtual environment:
+## Train and run the image-conditioned example
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install -e .
-caption-search-demo
+python -m pip install -e ".[training]"
+python -m unittest discover -s tests -v
+python -m captioning.train_demo --output artifacts/synthetic-run
 ```
 
-The source commands above require no package installation or network connection.
-Editable installation may fetch the setuptools build dependency. On Windows,
-activate with `.venv\Scripts\activate` instead of the `source` command.
+On Windows, activate with `.venv\Scripts\activate`. Training requires NumPy
+1.24 or newer, below 3. Installation may download dependencies; running the
+example uses no network, model downloads, paid APIs, or GPU. If NumPy is already
+installed, the module commands run directly without installing this package.
 
-## Understand and extend the implementation
+Choose a new output directory for every run. The command writes `model.npz` and
+`report.json`, prints the report, and rejects existing output directories.
+Generated checkpoints are ignored by Git. The recorded example report is
+[reports/synthetic_training.json](reports/synthetic_training.json).
 
-Read [Caption decoding explained](DECODING_EXPLAINED.md) for the model interface,
-example inputs and outputs, score calculation, data flow, search choices,
-failure cases, reproduction steps, tests, measured results, and limitations.
-The [roadmap](ROADMAP.md) describes the next trainable component and evaluation
-work. The [development log](DEVELOPMENT_LOG.md) records what actually ran.
+The seed-7 run reduced training token NLL from 1.721385 to 0.000386. It generated
+`red square`, `green square`, and `blue square` for three interpolated synthetic
+inputs, with identical next-token scores after checkpoint reload. These checks
+use six training images and three closely related brightness variants. They do
+not establish generalization to real images or an independent benchmark score.
 
-Code lives in `captioning/search.py`. The synthetic callback and JSON example
-live in `captioning/demo.py`. Search is kept seperate from model training so a
-future image-conditioned decoder can use the same tested interface.
+## Practical explanations
 
-## Scope and provenance
+- [Training explained](TRAINING_EXPLAINED.md): image inputs, architecture, explicit
+  gradients, training choices, checkpoint format, reproduction, results and limits.
+- [Decoding explained](DECODING_EXPLAINED.md): callback interface, search ranking,
+  constraints, EOS handling, examples and failure cases.
+- [Roadmap](ROADMAP.md) and [development log](DEVELOPMENT_LOG.md): planned work and
+  records of actual execution.
 
-No real images, captions, private data, pretrained weights, or paid services are
-included. The synthetic probability table is original example data distributed
-with the MIT-licensed implementation. Development is AI-assisted, with executable
-checks and their actual results recorded in the log. No benchmark performance or
-human-only authorship is claimed.
+Search remains seperate from the optional NumPy model. A future spatial encoder
+or attention decoder can use the same tested next-token interface.
+
+## Data and provenance
+
+All bundled scores and image examples are authored synthetic data distributed
+with the MIT-licensed code. No private records, external images, pretrained weights
+or paid artifacts are included. Development is AI-assisted; results reflect the
+commands actually run. No human-only authorship or benchmark performance is claimed.

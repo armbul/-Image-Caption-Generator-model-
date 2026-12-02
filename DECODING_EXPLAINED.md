@@ -9,15 +9,17 @@ implements greedy search and a bounded beam search independently of a model.
 
 The implementation consumes a callback, not an image file. A future encoder and
 trainable decoder must turn image features and a prefix into the required scores.
-At present, only a synthetic callback is included. There is no trained visual
-system and no evidence of image understanding.
+The original search demo includes only a synthetic callback. An optional small
+trainable RNN now implements this interface for generated RGB squares; see
+[the training guide](TRAINING_EXPLAINED.md). Neither example establishes real-image
+caption quality.
 
 ## Setup and reproduction
 
 Use Python 3.10 or newer from the repository root:
 
 ```bash
-python -m unittest discover -s tests -v
+python -m unittest discover -s tests -p test_search.py -v
 python -m captioning.demo
 ```
 
@@ -168,8 +170,8 @@ ambiguity, private image, paid artifact, or invented benchmark result in this ru
 
 ## Next steps
 
-Implement a small trainable image-conditioned decoder with a reproducible CPU
-smoke run and checkpoint round trip. Keep its visual inputs and data provenance
-explicit. After a reviewed licensed dataset is available, add split-isolated
+The small trainable decoder and checkpoint smoke check are now available in
+[the training guide](TRAINING_EXPLAINED.md). After a reviewed licensed dataset is
+available, add split-isolated
 training and caption metrics, compare greedy and beam decoding on the same model,
 and report failure examples before making any quality claims.

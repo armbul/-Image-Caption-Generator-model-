@@ -1,0 +1,104 @@
+{
+  "data": "authored synthetic 8x8 RGB squares; MIT; no external data",
+  "seed": 7,
+  "epochs": 300,
+  "learning_rate": 0.02,
+  "training_records": 6,
+  "check_records": 3,
+  "train_intensities": [
+    0.7,
+    1.0
+  ],
+  "check_intensity": 0.85,
+  "initial_training_token_nll": 1.7213854817361174,
+  "final_training_token_nll": 0.0003863467694144629,
+  "greedy_exact_matches": 3,
+  "checkpoint_log_probs_identical": true,
+  "examples": [
+    {
+      "expected_ids": [
+        2,
+        5,
+        1
+      ],
+      "greedy": {
+        "token_ids": [
+          2,
+          5,
+          1
+        ],
+        "log_probability": -0.0010200373431489456,
+        "score": -0.0010200373431489456,
+        "ended": true
+      },
+      "beam": {
+        "token_ids": [
+          2,
+          5,
+          1
+        ],
+        "log_probability": -0.0010200373431489456,
+        "score": -0.0010200373431489456,
+        "ended": true
+      },
+      "caption": "red square"
+    },
+    {
+      "expected_ids": [
+        3,
+        5,
+        1
+      ],
+      "greedy": {
+        "token_ids": [
+          3,
+          5,
+          1
+        ],
+        "log_probability": -0.0013461732502761824,
+        "score": -0.0013461732502761824,
+        "ended": true
+      },
+      "beam": {
+        "token_ids": [
+          3,
+          5,
+          1
+        ],
+        "log_probability": -0.0013461732502761824,
+        "score": -0.0013461732502761824,
+        "ended": true
+      },
+      "caption": "green square"
+    },
+    {
+      "expected_ids": [
+        4,
+        5,
+        1
+      ],
+      "greedy": {
+        "token_ids": [
+          4,
+          5,
+          1
+        ],
+        "log_probability": -0.0011011437047075251,
+        "score": -0.0011011437047075251,
+        "ended": true
+      },
+      "beam": {
+        "token_ids": [
+          4,
+          5,
+          1
+        ],
+        "log_probability": -0.0011011437047075251,
+        "score": -0.0011011437047075251,
+        "ended": true
+      },
+      "caption": "blue square"
+    }
+  ],
+  "scope": "Deterministic interpolation smoke check, not an independent caption benchmark"
+}

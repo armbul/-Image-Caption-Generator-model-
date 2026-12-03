@@ -179,6 +179,8 @@ the synthetic fixture. Near-zero training loss only shows that it fits six easy
 examples. Greedy and beam agree here; no improvement in caption quality from
 beam search is claimed. No BLEU, CIDEr, speed, or real-image benchmark was run.
 
-Next add a reviewed licensed-data interface with provenance and split isolation,
-then spatial image features and attention. Keep real evaluation separate from
-these deterministic smoke checks and report failure examples as well as metrics.
+The [offline dataset interface](DATASET_EXPLAINED.md) now adds caller declarations,
+hash pins and exact-pixel split isolation. A named public dataset adapter and
+independent source review remain pending. Next add spatial image features and
+attention. Keep real evaluation separate from these deterministic smoke checks
+and report failure examples as well as metrics.

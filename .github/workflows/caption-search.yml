@@ -22,3 +22,4 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: python -m captioning.demo
       - run: python -m captioning.train_demo --output artifacts/synthetic-run
+      - run: python -m captioning.dataset --manifest examples/rgb_dataset/manifest.json --output artifacts/dataset-run

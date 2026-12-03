@@ -48,6 +48,22 @@ inputs, with identical next-token scores after checkpoint reload. These checks
 use six training images and three closely related brightness variants. They do
 not establish generalization to real images or an independent benchmark score.
 
+## Train from local dataset files
+
+The dataset command validates a source/license manifest, pinned JSONL records and
+8x8 RGB JSON images, rejects exact-pixel duplicates across splits, and fits only
+the declared training partition:
+
+```bash
+python -m captioning.dataset --manifest examples/rgb_dataset/manifest.json --output artifacts/dataset-run
+```
+
+The bundled 12-image fixture is synthetic and MIT licensed. Source declarations
+are supplied by the caller, not independently verified by the loader. This is a
+local model-compatible interface, not a downloader or an external dataset adapter.
+See [the dataset guide](DATASET_EXPLAINED.md) for the schema, output examples,
+provenance, split checks, failure cases, measured results and limitations.
+
 ## Practical explanations
 
 - [Training explained](TRAINING_EXPLAINED.md): image inputs, architecture, explicit

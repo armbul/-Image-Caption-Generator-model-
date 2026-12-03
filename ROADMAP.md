@@ -9,10 +9,12 @@ claims aligned with executable code and identify all synthetic examples.
 2. Completed 2026-12-03: NumPy image-conditioned tanh RNN, explicit BPTT and Adam,
    generated RGB-square CPU smoke training, greedy/beam integration, validated
    checkpoint reload, gradient checks, and detailed training guide.
-3. Next: add a reviewed public image-caption dataset interface with documented terms,
-   attribution, source hashes, and train/validation/test isolation. Do not commit
-   external images until redistribution rights have been established.
-4. Add an actual image encoder and attention over spatial image features.
+3. Completed 2026-12-04: offline RGB JSON/JSONL dataset interface with caller-declared
+   rights/privacy review, source attribution, hash pins, exact-pixel split isolation,
+   training-only fitting and per-split reports. See DATASET_EXPLAINED.md.
+   A named public dataset adapter and independent rights review remain pending;
+   no external images have been downloaded or committed.
+4. Next modelling priority: add an actual image encoder and attention over spatial image features.
    Any pretrained weights must have compatible terms and a reproducible source.
 5. Compare greedy and beam decoding on the same fixed model, then measure caption
    quality, repetition, truncation, and inference cost. Keep test data out of tuning.

@@ -64,3 +64,35 @@ attention, or throughput measurement. Optimizer state is not saved, and the demo
 can leave partial output after a failure. No external images or artifacts were
 used or published. Next priority: a reviewed licensed-data interface with clear
 provenance and split isolation, followed by spatial attention and honest evaluation.
+
+## 2026-12-04: declared local datasets and split-isolated training
+
+Refreshed both live repository trees, read current incident batch code and its
+roadmap/log, and read the caption model, examples, roadmap and development log.
+No applicable AGENTS.md was present. The connected GitHub identity was armbul.
+The incident project remains unchanged; batch JSONL inference is already complete.
+
+Added an offline dataset loader for source/license/review declarations, SHA-256
+pins on JSONL and image JSON, strict schema and RGB/caption validation, exact-pixel
+image grouping across splits and deterministic record ordering. Added a training
+command that fits only the train partition, reloads its checkpoint and reports
+per-partition NLL and greedy predictions. Added 12 original MIT synthetic RGB
+fixtures, a recorded run, detailed guide linked from the README, and CI execution.
+A named public dataset adapter and independent source-rights review remain pending.
+
+Verification: all 41 tests passed, including 12 dataset tests. Held-out caption
+changes left every fitted parameter identical. Same-pixel files with different
+names and JSON formatting were rejected across splits. The working seed-7,
+300-update example used 6 training, 3 validation and 3 test images. Training token
+NLL fell from 1.7207451572816281 to 0.00038242281994824986. Validation NLL was
+0.0003799911938253193 and test NLL 0.00037894085085373624; greedy exact matches were
+6/6, 3/3 and 3/3 respectively. Reports retain actual byte/pixel digests and outputs.
+
+These are brightness variants of three centered synthetic squares, not independent
+real-image benchmarks. Exact-content grouping does not catch near-duplicates.
+Source declarations are caller-supplied, input size is not capped, captions use
+the existing fixed vocabulary, and output writes are not atomic. No external
+images, private records, paid artifacts or invented benchmark results were used.
+Development was AI-assisted. Next modelling priority: spatial image features and
+attention, with explicit gradients and a controlled comparison; retain the public
+corpus/terms review as a distinct pending data task.

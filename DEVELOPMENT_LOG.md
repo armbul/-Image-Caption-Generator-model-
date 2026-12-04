@@ -96,3 +96,43 @@ images, private records, paid artifacts or invented benchmark results were used.
 Development was AI-assisted. Next modelling priority: spatial image features and
 attention, with explicit gradients and a controlled comparison; retain the public
 corpus/terms review as a distinct pending data task.
+
+## 2026-12-05: trainable spatial attention
+
+Read the live incident batch code and roadmap/log, and the captioning code,
+dataset interface, roadmap and log before editing. Both repository trees had no
+applicable AGENTS.md. The connected identity was armbul. Incident files were not
+changed; this run follows the caption model's next modelling item.
+
+Added a shared learned projection of sixteen RGB/coordinate patches, a recurrent
+query over those regions, per-token softmax attention, and a context projection
+into the caption RNN. Explicit BPTT includes both region-key and region-value
+paths and the initial mean-region state. Added a uniform averaging control,
+validated spatial checkpoints, optional dataset architecture selection, a paired
+comparison command, teacher-forced attention traces, a detailed guide, recorded
+report, README/roadmap links and CI coverage. Flat training remains the default.
+The original flat model, checkpoints, data and historical reports are preserved.
+
+Verification: all 51 tests passed, including ten spatial tests. Directional
+finite differences check all ten parameter tensors in learned and uniform modes;
+the first manual learned-mode check had maximum absolute error below 2e-11.
+Tests also exercise training-only fit equivalence, greedy/beam decoding,
+checkpoint parameter/score/attention parity, invalid inputs, patch coordinates,
+zero-query equivalence and comparison CLI output protection.
+
+The working seed-7 comparison used identical initial arrays, the same six training
+images and 300 Adam updates. Both models got 3/3 synthetic test captions correct.
+Uniform test token NLL was 0.0002437228275714926, learned attention NLL was
+0.00023009547378397726. Training NLL was 0.00030478645901349413 and
+0.0002738562088074377 respectively. Both store 1,158 parameters; uniform mode
+leaves 256 query parameters unused. Reports retain provenance and per-record
+predictions, plus a teacher-forced 4x4 attention trace for each reference step.
+
+These are brightness variants of centered RGB squares, not representative image
+caption benchmarks. Accuracy is tied, and the one-seed NLL difference does not
+establish superiority. Attention weights are not validated explanations or
+localizations. Patch averaging discards within-patch details; the model has no
+CNN/pretrained encoder or cached inference. No external data or paid artifacts
+were used. Development was AI-assisted. Next: same-checkpoint greedy/beam
+comparison with completion/repetition metrics; keep named public-data terms and
+representative evaluation pending.

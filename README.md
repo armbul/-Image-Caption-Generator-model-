@@ -6,8 +6,9 @@ model-independent greedy and beam search. The NumPy model learns from generated
 It is a CPU smoke example, with no claim of real-image caption quality.
 
 The earlier VGG16/LSTM description was a plan without implementation files.
-The implemented model is a tanh RNN with a learned projection of flattened pixels.
-There is no pretrained encoder, attention, real-image dataset, or external benchmark.
+The original tanh RNN projects flattened pixels. An optional spatial model now
+encodes a 4x4 patch grid and attends to its regions at each decoding step. There
+is no pretrained encoder, real-image dataset, or external benchmark.
 
 ## Run search without dependencies
 
@@ -64,6 +65,18 @@ local model-compatible interface, not a downloader or an external dataset adapte
 See [the dataset guide](DATASET_EXPLAINED.md) for the schema, output examples,
 provenance, split checks, failure cases, measured results and limitations.
 
+## Train spatial attention
+
+```bash
+python -m captioning.spatial_demo --manifest examples/rgb_dataset/manifest.json --output artifacts/spatial-comparison
+```
+
+This fits learned attention and uniform patch averaging from matching initial
+parameters. Both matched all three synthetic test captions in the recorded run.
+Read [the spatial attention guide](SPATIAL_ATTENTION.md) for the architecture,
+gradient checks, attention traces, results, reproduction and limits. Existing
+training commands still default to the original flat model.
+
 ## Practical explanations
 
 - [Training explained](TRAINING_EXPLAINED.md): image inputs, architecture, explicit
@@ -73,8 +86,8 @@ provenance, split checks, failure cases, measured results and limitations.
 - [Roadmap](ROADMAP.md) and [development log](DEVELOPMENT_LOG.md): planned work and
   records of actual execution.
 
-Search remains seperate from the optional NumPy model. A future spatial encoder
-or attention decoder can use the same tested next-token interface.
+Search remains seperate from the optional NumPy models. Both flat and spatial
+decoders use the same tested next-token interface.
 
 ## Data and provenance
 

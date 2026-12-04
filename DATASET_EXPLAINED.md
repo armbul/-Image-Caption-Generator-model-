@@ -30,6 +30,11 @@ Select a new output directory each time. The default settings are seed 7 and
 `--epochs` and `--seed` can be set explicitly. There is no early stopping,
 validation-based selection, or automatic hyperparameter search.
 
+Select `--architecture spatial` for learned patch attention or
+`--architecture uniform` for its averaging control. The default is `flat`. See
+[the spatial guide](SPATIAL_ATTENTION.md) for those models and checkpoint readers.
+Reports now also identify architecture and stored parameter count.
+
 The optional installed console command is `caption-train-dataset`. The original
 synthetic training command and checkpoint format remain available unchanged.
 
@@ -167,8 +172,8 @@ by code, and hashes do not prove permission or dataset quality.
 Inputs are loaded into memory without size caps, and there is no concurrent file
 mutation protection beyond hashing the bytes actually read. The model vocabulary,
 image shape, and normalization remain fixed. No JPEG/PNG conversion, public
-corpus adapter, external dataset evaluation or spatial attention is implemented.
+corpus adapter or external dataset evaluation is implemented by the loader.
 
-Next add spatial image features and an attention decoder, with gradient checks
-and a controlled synthetic comparison. Keep a named public dataset adapter open
+A [spatial attention decoder](SPATIAL_ATTENTION.md) now uses this interface, with
+gradient checks and a controlled synthetic comparison. Keep a named public dataset adapter open
 until its terms, preprocessing and split policy have been reviewed.

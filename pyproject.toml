@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "armbul-caption-search"
-version = "0.3.0"
+version = "0.4.0"
 description = "Tested autoregressive caption search with an offline synthetic demo"
 requires-python = ">=3.10"
 dependencies = []
@@ -16,6 +16,7 @@ training = ["numpy>=1.24,<3"]
 caption-search-demo = "captioning.demo:main"
 caption-train-demo = "captioning.train_demo:main"
 caption-train-dataset = "captioning.dataset:main"
+caption-spatial-demo = "captioning.spatial_demo:main"
 
 [tool.setuptools.packages.find]
 include = ["captioning*"]

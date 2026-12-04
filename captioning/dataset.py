@@ -135,16 +135,22 @@ def load_dataset(manifest_path):
     return CaptionDataset(records, provenance)
 
 
-def train_dataset(manifest, output, *, epochs=300, seed=7):
+def train_dataset(manifest, output, *, epochs=300, seed=7, architecture='flat'):
+    if architecture not in ('flat', 'spatial', 'uniform'):
+        raise ValueError('Unknown architecture')
     dataset = load_dataset(manifest)  # Validate everything before creating output.
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
-    model = CaptionRNN(seed=seed)
+    if architecture == 'flat':
+        model = CaptionRNN(seed=seed)
+    else:
+        from .spatial import SpatialCaptionRNN
+        model = SpatialCaptionRNN(seed=seed, attention_mode='learned' if architecture == 'spatial' else 'uniform')
     x, y = dataset.partition('train')
     initial = model.loss_and_gradients(x, y)[0]
     model.fit(x, y, epochs=epochs)
     model.save(output / 'model.npz')
-    restored = CaptionRNN.load(output / 'model.npz')
+    restored = type(model).load(output / 'model.npz')
     metrics = {}
     config = SearchConfig(len(VOCABULARY), 0, 1, max_new_tokens=8)
     for split in SPLITS:
@@ -159,6 +165,7 @@ def train_dataset(manifest, output, *, epochs=300, seed=7):
                           'exact_matches': sum(p['exact_match'] for p in predictions), 'predictions': predictions}
     report = {'provenance': dataset.provenance, 'seed': seed, 'epochs': epochs,
               'learning_rate': 0.02, 'clip_norm': 5.0, 'max_new_tokens': 8,
+              'architecture': architecture, 'parameter_count': sum(v.size for v in model.params.values()),
               'initial_training_token_nll': initial, 'splits': metrics,
               'images': [{'image': r.image, 'split': r.split, 'image_sha256': r.image_sha256,
                           'pixel_sha256': r.pixel_sha256} for r in dataset.records],
@@ -173,9 +180,10 @@ def main():
     parser.add_argument('--output', required=True, help='New output directory')
     parser.add_argument('--epochs', type=int, default=300)
     parser.add_argument('--seed', type=int, default=7)
+    parser.add_argument('--architecture', choices=('flat', 'spatial', 'uniform'), default='flat')
     args = parser.parse_args()
     try:
-        report = train_dataset(args.manifest, args.output, epochs=args.epochs, seed=args.seed)
+        report = train_dataset(args.manifest, args.output, epochs=args.epochs, seed=args.seed, architecture=args.architecture)
     except (OSError, ValueError, TypeError) as error:
         parser.exit(2, f'error: {error}\n')
     print(json.dumps(report, indent=2, allow_nan=False))

@@ -172,7 +172,7 @@ shape and range; 0-to-255 pixel values are not silently rescaled. Training
 rejects nonfinite loss/gradient norms. It does not recover automatically from
 bad optimization settings, and a failed run can leave partial output.
 
-The model sees color, position and brightness through raw pixels. It has no
+The original flat model sees color, position and brightness through raw pixels. It has no
 translation invariance, object detector, visual attention, multilingual tokenizer,
 unknown-token support, calibrated uncertainty, or evidence of robustness outside
 the synthetic fixture. Near-zero training loss only shows that it fits six easy
@@ -181,6 +181,7 @@ beam search is claimed. No BLEU, CIDEr, speed, or real-image benchmark was run.
 
 The [offline dataset interface](DATASET_EXPLAINED.md) now adds caller declarations,
 hash pins and exact-pixel split isolation. A named public dataset adapter and
-independent source review remain pending. Next add spatial image features and
-attention. Keep real evaluation separate from these deterministic smoke checks
-and report failure examples as well as metrics.
+independent source review remain pending. An optional [spatial attention model](SPATIAL_ATTENTION.md)
+is now available without changing the original flat model or its checkpoints.
+Keep real evaluation separate from these deterministic smoke checks and report
+failure examples as well as metrics.

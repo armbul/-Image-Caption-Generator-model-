@@ -14,9 +14,12 @@ claims aligned with executable code and identify all synthetic examples.
    training-only fitting and per-split reports. See DATASET_EXPLAINED.md.
    A named public dataset adapter and independent rights review remain pending;
    no external images have been downloaded or committed.
-4. Next modelling priority: add an actual image encoder and attention over spatial image features.
-   Any pretrained weights must have compatible terms and a reproducible source.
-5. Compare greedy and beam decoding on the same fixed model, then measure caption
+4. Completed 2026-12-05: shared patch encoder and decoder-conditioned spatial
+   attention, explicit gradients, spatial checkpoints, same-initialization uniform
+   comparison and teacher-forced attention traces. See SPATIAL_ATTENTION.md.
+   A pretrained/convolutional encoder and representative real-data evaluation
+   remain pending. Any future weights need compatible terms and a reproducible source.
+5. Next: compare greedy and beam decoding on the same fixed model, then measure caption
    quality, repetition, truncation, and inference cost. Keep test data out of tuning.
 6. Add uncertainty or multilingual evaluation only with appropriate reviewed
    labels and enough examples to make the reported measurements meaningful.

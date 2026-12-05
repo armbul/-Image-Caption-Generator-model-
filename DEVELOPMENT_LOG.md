@@ -136,3 +136,21 @@ CNN/pretrained encoder or cached inference. No external data or paid artifacts
 were used. Development was AI-assisted. Next: same-checkpoint greedy/beam
 comparison with completion/repetition metrics; keep named public-data terms and
 representative evaluation pending.
+
+## 2026-12-05: same-checkpoint diagnostics and agentic project
+
+Added decoding comparison with checkpoint byte hashes, automatic validated model
+reader selection, EOS/truncation accounting, repeated-token/bigram counts and
+model callback counts. Three new evaluation tests check hand-calculated search
+disagreement, repetition arithmetic and unchanged weights. The user requested a
+new complex agentic project; its first working slice and nine tests are described
+in agentic_lab/DEVELOPMENT_LOG.md. Code has deliberately informal names/comments
+without deliberate logic faults. AI-assisted provenance is retained, and the
+owner's README introduction remains verbatim at the beginning.
+
+All 63 Python tests passed. A 100-update synthetic checkpoint produced 3/3 exact
+and completed test captions with both decoders, zero repetitions and no changed
+predictions. Greedy used 9 callbacks and beam 66. The agent detected cap-two
+truncation and repaired evaluation using that same checkpoint in five tool calls.
+No latency, real-image quality or LLM planning capability is claimed. Next: cached
+spatial prefix inference and stronger agent tool output/artifact contracts.

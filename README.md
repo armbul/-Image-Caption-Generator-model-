@@ -97,3 +97,11 @@ All bundled scores and image examples are authored synthetic data distributed
 with the MIT-licensed code. No private records, external images, pretrained weights
 or paid artifacts are included. Development is AI-assisted; results reflect the
 commands actually run. No human-only authorship or benchmark performance is claimed.
+
+## Agentic ML Lab
+
+[The agentic evaluation project](agentic_lab/README.md) adds persisted plans,
+allowlisted tools, retries, call budgets, a critic and conditional repair. It
+runs real local caption-model tools with a deterministic policy, not an LLM
+planner. See [the decoding evaluation guide](DECODING_EVALUATION.md) for the
+same-checkpoint comparison used by its tools.

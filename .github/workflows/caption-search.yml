@@ -24,3 +24,6 @@ jobs:
       - run: python -m captioning.train_demo --output artifacts/synthetic-run
       - run: python -m captioning.dataset --manifest examples/rgb_dataset/manifest.json --output artifacts/dataset-run
       - run: python -m captioning.spatial_demo --manifest examples/rgb_dataset/manifest.json --output artifacts/spatial-comparison
+      - run: python -m agentic_lab.demo --manifest examples/rgb_dataset/manifest.json --output artifacts/agent-run --slice-calls 2
+      - run: python -m agentic_lab.demo --manifest examples/rgb_dataset/manifest.json --output artifacts/agent-run
+      - run: python -m captioning.evaluation --checkpoint artifacts/agent-run/model.npz --manifest examples/rgb_dataset/manifest.json

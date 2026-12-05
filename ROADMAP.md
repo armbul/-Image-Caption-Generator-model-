@@ -19,10 +19,15 @@ claims aligned with executable code and identify all synthetic examples.
    comparison and teacher-forced attention traces. See SPATIAL_ATTENTION.md.
    A pretrained/convolutional encoder and representative real-data evaluation
    remain pending. Any future weights need compatible terms and a reproducible source.
-5. Next: compare greedy and beam decoding on the same fixed model, then measure caption
-   quality, repetition, truncation, and inference cost. Keep test data out of tuning.
+5. Completed 2026-12-05: same-checkpoint greedy/beam diagnostics for completion,
+   exact matching, repetition and model callback counts. See DECODING_EVALUATION.md.
+   Actual latency measurement and real caption-quality evaluation remain pending.
+   Next: cached spatial prefix states with equivalence checks.
 6. Add uncertainty or multilingual evaluation only with appropriate reviewed
    labels and enough examples to make the reported measurements meaningful.
 
 Only synthetic smoke results exist. See [the training guide](TRAINING_EXPLAINED.md)
 and [the decoding guide](DECODING_EXPLAINED.md) for current behavior and limitations.
+
+The independent [agentic project](agentic_lab/README.md) lives beside captioning.
+Develop a bounded substantive feature in both projects on each scheduled pass.

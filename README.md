@@ -1,3 +1,5 @@
+I'm Rebecca and I'm a PM literally you can text me at rebeccambula2017@gmail.com (just lmk you got my email from here). I'm coding this and this is my project. So just to be clear, I am writing documents using chatgpt to explain my workings and logic and also using chatgpt to write comment and clean up my code. So if you see a perfect document don't worry ha. There were many many many typos when I drafted it. And tbh my technical writing is low-key sloppy so.
+
 # Image caption generation: a reproducible implementation
 
 This repository now has a small trainable image-conditioned caption decoder and

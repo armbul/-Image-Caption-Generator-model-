@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import numpy as np
 
 from captioning.dataset import load_dataset, train_dataset
@@ -17,6 +18,34 @@ MANIFEST = ROOT / 'examples/rgb_dataset/manifest.json'
 
 
 class SpatialTests(unittest.TestCase):
+    def test_cache_matches_replay_with_eviction_and_branching(self):
+        row = synthetic_squares((0.85,))[0][0]
+        for mode in ('learned', 'uniform'):
+            m = SpatialCaptionRNN(attention_mode=mode)
+            cached = m.cached_decoder(row, max_entries=1)
+            for prefix in [(0, 2, 5), (0, 3), (0,), (0, 2, 5), (0, 2, 5)]:
+                np.testing.assert_array_equal(cached(prefix), m.next_log_probs(row, prefix))
+            with self.assertRaises(ValueError):
+                cached((0, 1))
+
+    def test_cache_reuses_regions_and_recurrent_steps(self):
+        row = synthetic_squares((0.85,))[0][0]
+        model = SpatialCaptionRNN()
+        config = SearchConfig(len(VOCABULARY), 0, 1, max_new_tokens=4)
+        for search in (greedy_search, beam_search):
+            with patch.object(model, '_regions', wraps=model._regions) as regions, patch.object(
+                    model, '_step', wraps=model._step) as step:
+                expected = search(lambda p: model.next_log_probs(row, p), config)
+                baseline = step.call_count
+                regions.reset_mock()
+                step.reset_mock()
+                actual = search(model.cached_decoder(row), config)
+                self.assertEqual(actual, expected)
+                self.assertEqual(regions.call_count, 1)
+                self.assertLessEqual(step.call_count, baseline)
+                if search is beam_search:
+                    self.assertLess(step.call_count, baseline)
+
     def test_patch_geometry_and_range_validation(self):
         image = np.zeros((8, 8, 3))
         image[:2, :2, 0] = 1

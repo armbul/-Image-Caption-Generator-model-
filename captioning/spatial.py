@@ -1,6 +1,7 @@
 """Shared patch encoder and decoder-state-conditioned spatial attention."""
 from __future__ import annotations
 
+from collections import OrderedDict
 import json
 from pathlib import Path
 import numpy as np
@@ -60,6 +61,34 @@ class SpatialCaptionRNN(CaptionRNN):
 
     def next_log_probs(self, features, prefix):
         return self._prefix(features, prefix)[0]
+
+    def cached_decoder(self, features, *, max_entries=128):
+        """Bind one image to a bounded prefix cache for a single inference run."""
+        if type(max_entries) is not int or max_entries < 1:
+            raise ValueError('max_entries must be positive')
+        _, regions = self._regions(features)
+        initial = regions.mean(axis=0)
+        states = OrderedDict()
+        params = self.params
+
+        def next_scores(prefix):
+            prefix = self._sequence(prefix, complete=False)
+            ancestor = prefix
+            while ancestor and ancestor not in states:
+                ancestor = ancestor[:-1]
+            if ancestor:
+                hidden = states[ancestor]
+                states.move_to_end(ancestor)
+            else:
+                hidden = initial
+            for size in range(len(ancestor) + 1, len(prefix) + 1):
+                hidden, _, _, _ = self._step(regions, hidden, prefix[size - 1])
+                states[prefix[:size]] = hidden
+                if len(states) > max_entries:
+                    states.popitem(last=False)
+            return _log_softmax(hidden @ params['output_weight'] + params['output_bias'])
+
+        return next_scores
 
     def attention_for_prefix(self, features, prefix):
         """Rows align with consumed prefix tokens; columns with the 4x4 patch grid."""

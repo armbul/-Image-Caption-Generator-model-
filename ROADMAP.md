@@ -31,3 +31,5 @@ and [the decoding guide](DECODING_EXPLAINED.md) for current behavior and limitat
 
 The independent [agentic project](agentic_lab/README.md) lives beside captioning.
 Develop a bounded substantive feature in both projects on each scheduled pass.
+
+December 9 update. Added an opt-in spatial prefix cache and exact equivalence tests. The synthetic comparison reduced recurrent steps from 336 to 75 and image encodes from 75 to 6. Both searches matched 3/3 captions. All 65 tests passed locally. Next measure wall-clock latency.

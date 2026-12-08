@@ -154,3 +154,9 @@ predictions. Greedy used 9 callbacks and beam 66. The agent detected cap-two
 truncation and repaired evaluation using that same checkpoint in five tool calls.
 No latency, real-image quality or LLM planning capability is claimed. Next: cached
 spatial prefix inference and stronger agent tool output/artifact contracts.
+
+## 2026-12-09
+
+Added an opt-in spatial prefix cache and exact equivalence tests. The synthetic comparison reduced recurrent steps from 336 to 75 and image encodes from 75 to 6. Both searches matched 3/3 captions. All 65 tests passed locally. Next measure wall-clock latency.
+
+Development was AI-assisted.

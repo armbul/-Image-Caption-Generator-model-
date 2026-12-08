@@ -100,8 +100,10 @@ commands actually run. No human-only authorship or benchmark performance is clai
 
 ## Agentic ML Lab
 
-[The agentic evaluation project](agentic_lab/README.md) adds persisted plans,
+[The dedicated Agentic ML Lab](https://github.com/armbul/Agentic-ML-Lab) is the ongoing project. The [incubation snapshot](agentic_lab/README.md) in this repository adds persisted plans,
 allowlisted tools, retries, call budgets, a critic and conditional repair. It
 runs real local caption-model tools with a deterministic policy, not an LLM
 planner. See [the decoding evaluation guide](DECODING_EVALUATION.md) for the
 same-checkpoint comparison used by its tools.
+
+Read the [spatial inference cache guide](SPATIAL_CACHE.md).

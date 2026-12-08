@@ -20,18 +20,21 @@ def repetition(ids, eos_id=1):
             'repeated_bigrams': len(twins)-len(set(twins))}
 
 
-def compare(model, dataset, *, split='test', max_new_tokens=8, beam_size=3, length_penalty=0.0):
+def compare(model, dataset, *, split='test', max_new_tokens=8, beam_size=3, length_penalty=0.0, cache_spatial=False):
     config = SearchConfig(len(VOCABULARY), 0, 1, max_new_tokens=max_new_tokens, length_penalty=length_penalty)
     if type(beam_size) is not int or beam_size < 1: raise ValueError('beam_size must be positive')
+    if cache_spatial and not isinstance(model, SpatialCaptionRNN):
+        raise ValueError('Spatial cache requires a spatial checkpoint')
     x, y = dataset.partition(split)
     bagel = []
     for features, reference in zip(x, y):
         row = {'expected_ids': reference[1:]}
         for method in ('greedy','beam'):
             calls = [0]
+            decoder = model.cached_decoder(features) if cache_spatial else None
             def oracle(prefix):
                 calls[0] += 1
-                return model.next_log_probs(features, prefix)
+                return decoder(prefix) if decoder else model.next_log_probs(features, prefix)
             h = greedy_search(oracle,config) if method=='greedy' else beam_search(oracle,config,beam_size=beam_size)[0]
             row[method] = {**asdict(h), **repetition(h.token_ids), 'exact_match': h.token_ids==reference[1:], 'model_calls': calls[0]}
         bagel.append(row)
@@ -65,7 +68,8 @@ def main():
     p.add_argument('--checkpoint',required=True); p.add_argument('--manifest',required=True)
     p.add_argument('--max-new-tokens',type=int,default=8); p.add_argument('--beam-size',type=int,default=3)
     p.add_argument('--split',choices=('train','validation','test'),default='test')
+    p.add_argument('--cache-spatial', action='store_true')
     args=p.parse_args()
-    print(json.dumps(evaluate_checkpoint(args.checkpoint,args.manifest,split=args.split,max_new_tokens=args.max_new_tokens,beam_size=args.beam_size),indent=2,allow_nan=False))
+    print(json.dumps(evaluate_checkpoint(args.checkpoint,args.manifest,split=args.split,max_new_tokens=args.max_new_tokens,beam_size=args.beam_size,cache_spatial=args.cache_spatial),indent=2,allow_nan=False))
 
 if __name__=='__main__': main()

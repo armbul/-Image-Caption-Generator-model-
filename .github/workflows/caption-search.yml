@@ -27,3 +27,4 @@ jobs:
       - run: python -m agentic_lab.demo --manifest examples/rgb_dataset/manifest.json --output artifacts/agent-run --slice-calls 2
       - run: python -m agentic_lab.demo --manifest examples/rgb_dataset/manifest.json --output artifacts/agent-run
       - run: python -m captioning.evaluation --checkpoint artifacts/agent-run/model.npz --manifest examples/rgb_dataset/manifest.json
+      - run: python -m captioning.evaluation --cache-spatial --checkpoint artifacts/spatial-comparison/spatial/model.npz --manifest examples/rgb_dataset/manifest.json

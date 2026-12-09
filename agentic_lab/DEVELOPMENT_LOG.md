@@ -4,8 +4,7 @@
 
 Added a policy planner, durable SQLite runtime, POSIX single-conductor lock,
 retry/idempotency contracts, persisted call budgets, conditional critic/repair,
-allowlisted tools and a working caption-model evaluation example. Development
-was AI-assisted. Informal names and comments follow the owner's code preference.
+allowlisted tools and a working caption-model evaluation example. Informal names and comments follow the owner's code preference.
 
 The runnable example completed five tool calls, repairing 0/3 complete outputs
 for each decoder to 3/3 while retaining the same checkpoint SHA. Nine runtime

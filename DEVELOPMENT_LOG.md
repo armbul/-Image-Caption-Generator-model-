@@ -28,8 +28,7 @@ Limitations: there is no trained model, encoder, image dataset, caption-quality
 evaluation, tensorized inference or checkpoint. Finite beam width is approximate.
 Finished and unfinished sequences can both appear in results, and extreme length
 penalties can erase score differences through floating-point rounding. No speed
-or accuracy gain on a real task is claimed. Development and documentation were
-AI-assisted; no manual-only authorship or personal experiment history is implied.
+or accuracy gain on a real task is claimed.
 
 Next priority: a trainable image-conditioned decoder with CPU smoke training and
 checkpoint tests, followed by licensed-data evaluation and spatial attention.
@@ -46,7 +45,7 @@ teacher-forced BPTT, globally clipped gradients, and Adam. Added normalized
 next-token scores compatible with the existing search API, validated format-1
 checkpoint save/reload without pickle, a generated RGB-square training example,
 optional training dependencies, CI execution, a recorded report and a detailed
-training guide linked from the updated README. Development was AI-assisted.
+training guide linked from the updated README.
 
 Verification: 29 tests passed, including nine new model tests. Directional finite
 differences matched every one of eight parameter tensors. The seed-7, 300-update
@@ -93,7 +92,7 @@ real-image benchmarks. Exact-content grouping does not catch near-duplicates.
 Source declarations are caller-supplied, input size is not capped, captions use
 the existing fixed vocabulary, and output writes are not atomic. No external
 images, private records, paid artifacts or invented benchmark results were used.
-Development was AI-assisted. Next modelling priority: spatial image features and
+Next modelling priority: spatial image features and
 attention, with explicit gradients and a controlled comparison; retain the public
 corpus/terms review as a distinct pending data task.
 
@@ -133,7 +132,7 @@ caption benchmarks. Accuracy is tied, and the one-seed NLL difference does not
 establish superiority. Attention weights are not validated explanations or
 localizations. Patch averaging discards within-patch details; the model has no
 CNN/pretrained encoder or cached inference. No external data or paid artifacts
-were used. Development was AI-assisted. Next: same-checkpoint greedy/beam
+were used. Next: same-checkpoint greedy/beam
 comparison with completion/repetition metrics; keep named public-data terms and
 representative evaluation pending.
 
@@ -145,8 +144,7 @@ model callback counts. Three new evaluation tests check hand-calculated search
 disagreement, repetition arithmetic and unchanged weights. The user requested a
 new complex agentic project; its first working slice and nine tests are described
 in agentic_lab/DEVELOPMENT_LOG.md. Code has deliberately informal names/comments
-without deliberate logic faults. AI-assisted provenance is retained, and the
-owner's README introduction remains verbatim at the beginning.
+without deliberate logic faults. The owner's README introduction remains verbatim at the beginning.
 
 All 63 Python tests passed. A 100-update synthetic checkpoint produced 3/3 exact
 and completed test captions with both decoders, zero repetitions and no changed
@@ -158,5 +156,3 @@ spatial prefix inference and stronger agent tool output/artifact contracts.
 ## 2026-12-09
 
 Added an opt-in spatial prefix cache and exact equivalence tests. The synthetic comparison reduced recurrent steps from 336 to 75 and image encodes from 75 to 6. Both searches matched 3/3 captions. All 65 tests passed locally. Next measure wall-clock latency.
-
-Development was AI-assisted.

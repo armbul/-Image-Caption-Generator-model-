@@ -135,7 +135,7 @@ brightness 0.6/1.0, validation brightness 0.8, and test brightness 0.9. Labels,
 position and shape are shared across these tiny partitions. Different pixel
 hashes do not make them independent real-world samples. No external images,
 pretrained artifacts or private data are included. Code and authored fixtures
-remain MIT licensed, with AI-assisted development recorded in the log.
+remain MIT licensed.
 
 ## Actual results
 

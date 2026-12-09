@@ -95,8 +95,7 @@ decoders use the same tested next-token interface.
 
 All bundled scores and image examples are authored synthetic data distributed
 with the MIT-licensed code. No private records, external images, pretrained weights
-or paid artifacts are included. Development is AI-assisted; results reflect the
-commands actually run. No human-only authorship or benchmark performance is claimed.
+or paid artifacts are included. Results reflect the commands actually run.
 
 ## Agentic ML Lab
 

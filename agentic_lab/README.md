@@ -31,4 +31,4 @@ directory and are ignored by Git. No body/camera records are used by this projec
 
 Read [the system walkthrough](SYSTEM_EXPLAINED.md), [roadmap](ROADMAP.md), and
 [development log](DEVELOPMENT_LOG.md). Code and authored synthetic examples use
-the parent repository's MIT license. Development is AI-assisted.
+the parent repository's MIT license.

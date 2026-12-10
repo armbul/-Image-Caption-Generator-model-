@@ -106,3 +106,6 @@ planner. See [the decoding evaluation guide](DECODING_EVALUATION.md) for the
 same-checkpoint comparison used by its tools.
 
 Read the [spatial inference cache guide](SPATIAL_CACHE.md).
+Read the [cache timing benchmark](CACHE_BENCHMARK.md) for the measured command,
+raw samples, equivalence guard and limits.
+

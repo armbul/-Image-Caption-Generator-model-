@@ -26,4 +26,7 @@ spatial checkpoint. Calls to the callback still number 75 across both searches.
 
 All 65 tests passed locally. Added coverage checks both spatial modes,
 eviction, branch reuse, invalid prefixes, and exact search equivalence.
-Next measure end-to-end latency over varied beam widths and prefix lengths.
+The first end-to-end timing is documented in
+[CACHE_BENCHMARK.md](CACHE_BENCHMARK.md). Next isolate in-memory decoder time
+over varied beam widths and prefix lengths.
+

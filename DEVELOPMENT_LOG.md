@@ -156,3 +156,17 @@ spatial prefix inference and stronger agent tool output/artifact contracts.
 ## 2026-12-09
 
 Added an opt-in spatial prefix cache and exact equivalence tests. The synthetic comparison reduced recurrent steps from 336 to 75 and image encodes from 75 to 6. Both searches matched 3/3 captions. All 65 tests passed locally. Next measure wall-clock latency.
+
+## 2026-12-11: measured cache timing
+
+Added a checkpoint benchmark with warm-up exclusion, alternating execution order,
+raw sample retention, medians and a hard cached versus uncached prediction check.
+The working 40-update spatial example used beam width 3 and three synthetic test
+records. Seven rounds measured 13.881 ms uncached and 6.324 ms cached medians,
+a 2.195x ratio. Token IDs, scores and completion flags were identical.
+
+All 67 tests passed, including deterministic clock accounting and invalid repeat
+controls. The timing includes checkpoint and dataset loading, uses tiny synthetic
+images, and is not a service or real-image benchmark. Next measure the decoder in
+memory across beam widths and longer generated prefixes.
+

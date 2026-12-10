@@ -21,8 +21,10 @@ claims aligned with executable code and identify all synthetic examples.
    remain pending. Any future weights need compatible terms and a reproducible source.
 5. Completed 2026-12-05: same-checkpoint greedy/beam diagnostics for completion,
    exact matching, repetition and model callback counts. See DECODING_EVALUATION.md.
-   Actual latency measurement and real caption-quality evaluation remain pending.
-   Next: cached spatial prefix states with equivalence checks.
+   Cached spatial prefix states, exact equivalence tests and an order-balanced
+   synthetic wall-clock benchmark are now complete. The recorded medians were
+   13.881 ms uncached and 6.324 ms cached. Real caption-quality and service-level
+   latency evaluation remain pending. Next: in-memory timing across beam widths.
 6. Add uncertainty or multilingual evaluation only with appropriate reviewed
    labels and enough examples to make the reported measurements meaningful.
 
@@ -33,3 +35,9 @@ The independent [agentic project](agentic_lab/README.md) lives beside captioning
 Develop a bounded substantive feature in both projects on each scheduled pass.
 
 December 9 update. Added an opt-in spatial prefix cache and exact equivalence tests. The synthetic comparison reduced recurrent steps from 336 to 75 and image encodes from 75 to 6. Both searches matched 3/3 captions. All 65 tests passed locally. Next measure wall-clock latency.
+
+December 11 update. Added repeated order-balanced cache timing with an exact
+prediction guard. Seven synthetic rounds produced 13.881 ms uncached and 6.324
+ms cached medians, a 2.195x ratio. All 67 tests passed. Next isolate in-memory
+decode time across several beam widths.
+

@@ -170,3 +170,16 @@ controls. The timing includes checkpoint and dataset loading, uses tiny syntheti
 images, and is not a service or real-image benchmark. Next measure the decoder in
 memory across beam widths and longer generated prefixes.
 
+## 2026-12-12: in-memory beam-width timing
+
+Added a warm benchmark that loads the spatial checkpoint and dataset once, then
+measures cached and uncached decoding at unique requested beam widths. Execution
+order alternates, raw samples are retained, medians are reported, and each width
+has an exact token, score and completion equivalence guard.
+
+Nine measured rounds on the three synthetic test records produced cached versus
+uncached medians of 1.833 versus 4.915 ms at width 1, 3.146 versus 11.664 ms at
+width 3, and 4.711 versus 17.014 ms at width 5. Ratios were 2.682x, 3.708x and
+3.611x. All 69 tests passed. The result is a one-process CPU smoke measurement,
+not a service benchmark. Next stress longer prefixes and the bounded cache.
+

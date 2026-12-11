@@ -24,7 +24,8 @@ claims aligned with executable code and identify all synthetic examples.
    Cached spatial prefix states, exact equivalence tests and an order-balanced
    synthetic wall-clock benchmark are now complete. The recorded medians were
    13.881 ms uncached and 6.324 ms cached. Real caption-quality and service-level
-   latency evaluation remain pending. Next: in-memory timing across beam widths.
+   latency evaluation remain pending. In-memory beam widths 1, 3 and 5 are now
+   measured with exact equivalence checks. Next: longer-prefix cache pressure.
 6. Add uncertainty or multilingual evaluation only with appropriate reviewed
    labels and enough examples to make the reported measurements meaningful.
 
@@ -40,4 +41,9 @@ December 11 update. Added repeated order-balanced cache timing with an exact
 prediction guard. Seven synthetic rounds produced 13.881 ms uncached and 6.324
 ms cached medians, a 2.195x ratio. All 67 tests passed. Next isolate in-memory
 decode time across several beam widths.
+
+December 12 update. Added warm in-process timing at beam widths 1, 3 and 5.
+Cached medians were 1.833, 3.146 and 4.711 ms versus 4.915, 11.664 and
+17.014 ms uncached. All 69 tests passed. Next test longer prefixes and bounded
+cache eviction pressure.
 

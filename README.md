@@ -107,5 +107,5 @@ same-checkpoint comparison used by its tools.
 
 Read the [spatial inference cache guide](SPATIAL_CACHE.md).
 Read the [cache timing benchmark](CACHE_BENCHMARK.md) for the measured command,
-raw samples, equivalence guard and limits.
+raw samples, equivalence guard, in-memory beam-width matrix and limits.
 

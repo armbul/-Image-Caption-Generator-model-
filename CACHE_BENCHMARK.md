@@ -40,3 +40,29 @@ does not isolate decoder-only latency or represent a warm service. It is not a
 throughput, concurrency, GPU, energy or real-image benchmark. Timings can vary
 with the machine and background load. A useful next step is an in-memory decoder
 benchmark across beam widths, with enough work per sample to reduce timer noise.
+
+## Warm in-memory beam-width matrix
+
+The follow-up command loads the checkpoint and dataset once, then times only the
+comparison work. It accepts unique positive beam widths and alternates cached and
+uncached order inside every width:
+
+```bash
+python -m captioning.in_memory_benchmark --checkpoint artifacts/cache-model/model.npz --manifest examples/rgb_dataset/manifest.json --beam-sizes 1,3,5 --repeats 9 --warmups 2
+```
+
+On December 12, the same 40-update checkpoint and three synthetic records gave
+these medians:
+
+| Beam width | Uncached | Cached | Median ratio |
+| --- | ---: | ---: | ---: |
+| 1 | 4.915 ms | 1.833 ms | 2.682x |
+| 3 | 11.664 ms | 3.146 ms | 3.708x |
+| 5 | 17.014 ms | 4.711 ms | 3.611x |
+
+Token IDs, accumulated scores and completion flags were exactly equal in every
+cached and uncached pair. The raw nine-sample rows are stored in
+[reports/in_memory_cache_matrix.json](reports/in_memory_cache_matrix.json).
+One uncached width-five sample reached 32.182 ms, which illustrates why the report
+keeps raw samples and uses medians. These measurements remain a synthetic CPU
+smoke test. They do not predict multi-user latency or real-image model quality.

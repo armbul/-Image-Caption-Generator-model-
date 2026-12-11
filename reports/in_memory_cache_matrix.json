@@ -1,0 +1,15 @@
+{
+  "repeats": 9,
+  "warmups": 2,
+  "beam_sizes": [1, 3, 5],
+  "max_new_tokens": 8,
+  "unit": "milliseconds",
+  "records": 3,
+  "widths": {
+    "1": {"samples": {"uncached": [5.870297, 5.744951, 5.892019, 5.794274, 4.914702, 4.457977, 4.377868, 4.529072, 4.37902], "cached": [2.129291, 2.199014, 2.090473, 2.201908, 1.679345, 1.73736, 1.611615, 1.686876, 1.832582]}, "median": {"uncached": 4.914702, "cached": 1.832582}, "median_speedup": 2.681845614548217, "predictions_equivalent": true},
+    "3": {"samples": {"uncached": [10.878828, 11.787102, 13.736957, 12.126694, 11.66425, 11.653033, 12.118623, 10.623029, 10.982681], "cached": [3.208097, 3.077664, 3.519668, 3.410407, 3.090854, 3.087329, 3.104564, 3.146165, 3.145725]}, "median": {"uncached": 11.66425, "cached": 3.145725}, "median_speedup": 3.707968751241764, "predictions_equivalent": true},
+    "5": {"samples": {"uncached": [16.07776, 17.268613, 17.138971, 16.655956, 16.750957, 32.181571, 16.843524, 26.01789, 17.014176], "cached": [5.265481, 4.711151, 4.603602, 4.440842, 4.470966, 4.428293, 5.437806, 4.752802, 4.924397]}, "median": {"uncached": 17.014176, "cached": 4.711151}, "median_speedup": 3.611469044401251, "predictions_equivalent": true}
+  },
+  "scope": "Warm in-process synthetic timing; not a production service benchmark",
+  "checkpoint_sha256": "8f02a0770fd0a958668cace99ef1d94414578053eef1824eca226ac34aabcedc"
+}

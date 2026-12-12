@@ -25,7 +25,8 @@ claims aligned with executable code and identify all synthetic examples.
    synthetic wall-clock benchmark are now complete. The recorded medians were
    13.881 ms uncached and 6.324 ms cached. Real caption-quality and service-level
    latency evaluation remain pending. In-memory beam widths 1, 3 and 5 are now
-   measured with exact equivalence checks. Next: longer-prefix cache pressure.
+   measured with exact equivalence checks. Long-prefix pressure diagnostics now
+   expose occupancy, evictions and recurrent reconstruction. Next: byte budgets.
 6. Add uncertainty or multilingual evaluation only with appropriate reviewed
    labels and enough examples to make the reported measurements meaningful.
 
@@ -46,4 +47,8 @@ December 12 update. Added warm in-process timing at beam widths 1, 3 and 5.
 Cached medians were 1.833, 3.146 and 4.711 ms versus 4.915, 11.664 and
 17.014 ms uncached. All 69 tests passed. Next test longer prefixes and bounded
 cache eviction pressure.
+
+December 13 update. Added opt-in cache counters and a 30-request branching-prefix
+probe. Capacities 1, 8 and 64 performed 218, 36 and 25 recurrent steps, with 217,
+28 and 0 evictions. Every score matched uncached replay. All 71 tests passed.
 

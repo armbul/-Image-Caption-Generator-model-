@@ -30,3 +30,7 @@ The first end-to-end timing is documented in
 [CACHE_BENCHMARK.md](CACHE_BENCHMARK.md). Next isolate in-memory decoder time
 over varied beam widths and prefix lengths.
 
+Optional per-session counters and the long-prefix pressure command are documented
+in [CACHE_PRESSURE.md](CACHE_PRESSURE.md). The counters do not alter scores and
+the pressure example compares every request with uncached replay.
+

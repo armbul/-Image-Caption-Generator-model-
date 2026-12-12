@@ -62,20 +62,29 @@ class SpatialCaptionRNN(CaptionRNN):
     def next_log_probs(self, features, prefix):
         return self._prefix(features, prefix)[0]
 
-    def cached_decoder(self, features, *, max_entries=128):
+    def cached_decoder(self, features, *, max_entries=128, stats=None):
         """Bind one image to a bounded prefix cache for a single inference run."""
         if type(max_entries) is not int or max_entries < 1:
             raise ValueError('max_entries must be positive')
+        if stats is not None and (type(stats) is not dict or stats):
+            raise ValueError('stats must be an empty dictionary')
         _, regions = self._regions(features)
         initial = regions.mean(axis=0)
         states = OrderedDict()
         params = self.params
+        if stats is not None:
+            stats.update(image_encodes=1, requests=0, exact_hits=0, ancestor_hits=0,
+                         cold_starts=0, recurrent_steps=0, evictions=0, peak_entries=0)
 
         def next_scores(prefix):
             prefix = self._sequence(prefix, complete=False)
+            exact = prefix in states
             ancestor = prefix
             while ancestor and ancestor not in states:
                 ancestor = ancestor[:-1]
+            if stats is not None:
+                stats['requests'] += 1
+                stats['exact_hits' if exact else 'ancestor_hits' if ancestor else 'cold_starts'] += 1
             if ancestor:
                 hidden = states[ancestor]
                 states.move_to_end(ancestor)
@@ -83,9 +92,12 @@ class SpatialCaptionRNN(CaptionRNN):
                 hidden = initial
             for size in range(len(ancestor) + 1, len(prefix) + 1):
                 hidden, _, _, _ = self._step(regions, hidden, prefix[size - 1])
+                if stats is not None: stats['recurrent_steps'] += 1
                 states[prefix[:size]] = hidden
                 if len(states) > max_entries:
                     states.popitem(last=False)
+                    if stats is not None: stats['evictions'] += 1
+                if stats is not None: stats['peak_entries'] = max(stats['peak_entries'], len(states))
             return _log_softmax(hidden @ params['output_weight'] + params['output_bias'])
 
         return next_scores
@@ -167,3 +179,4 @@ class SpatialCaptionRNN(CaptionRNN):
                     raise ValueError(f'Invalid spatial checkpoint parameter: {name}')
                 model.params[name] = value.astype(np.float64, copy=True)
         return model
+

@@ -1,0 +1,13 @@
+{
+  "prefix_length": 13,
+  "requests": 30,
+  "capacities": [1, 8, 64],
+  "results": {
+    "1": {"image_encodes": 1, "requests": 30, "exact_hits": 1, "ancestor_hits": 1, "cold_starts": 28, "recurrent_steps": 218, "evictions": 217, "peak_entries": 1},
+    "8": {"image_encodes": 1, "requests": 30, "exact_hits": 3, "ancestor_hits": 25, "cold_starts": 2, "recurrent_steps": 36, "evictions": 28, "peak_entries": 8},
+    "64": {"image_encodes": 1, "requests": 30, "exact_hits": 5, "ancestor_hits": 24, "cold_starts": 1, "recurrent_steps": 25, "evictions": 0, "peak_entries": 25}
+  },
+  "outputs_equivalent": true,
+  "scope": "Deterministic synthetic prefix pressure; not production traffic",
+  "checkpoint_sha256": "8f02a0770fd0a958668cace99ef1d94414578053eef1824eca226ac34aabcedc"
+}

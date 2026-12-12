@@ -183,3 +183,16 @@ width 3, and 4.711 versus 17.014 ms at width 5. Ratios were 2.682x, 3.708x and
 3.611x. All 69 tests passed. The result is a one-process CPU smoke measurement,
 not a service benchmark. Next stress longer prefixes and the bounded cache.
 
+## 2026-12-13: bounded cache pressure diagnostics
+
+Added optional per-session counters for requests, exact and ancestor hits, cold
+starts, recurrent steps, evictions, peak entries and image encodes. A new command
+drives two authored branches to 13-token prefixes and checks every cached score
+array against uncached replay.
+
+On 30 requests, capacity 1 performed 218 recurrent steps and 217 evictions,
+capacity 8 performed 36 and 28, and capacity 64 performed 25 and zero. Peak entry
+counts stayed at 1, 8 and 25 respectively. Outputs were exactly equivalent and
+all 71 tests passed. This is deterministic synthetic pressure, not production
+traffic or a byte-level memory measurement. Next add state-byte budgeting.
+

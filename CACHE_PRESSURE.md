@@ -40,3 +40,28 @@ report does not measure memory bytes, concurrent requests or production traffic.
 The collector is a mutable diagnostic intended for one decoder session in one
 thread. Prefix states contain NumPy arrays, so entry count is not a universal
 memory estimate. Next add byte estimates and an application-level cache budget.
+
+## State-array byte budget
+
+`cached_decoder` now also accepts `max_bytes`. The budget counts the retained
+NumPy hidden-state arrays and works together with `max_entries`. Eviction continues
+until both limits are satisfied. A budget smaller than one state is valid only if
+positive: the current score is returned, but no state remains cached. Invalid
+Boolean, floating-point, zero and negative budgets are rejected.
+
+Reproduce the byte-pressure example:
+
+```bash
+python -m captioning.cache_pressure --checkpoint artifacts/cache-model/model.npz --manifest examples/rgb_dataset/manifest.json --byte-budgets 128,1024,8192 --length 12
+```
+
+Each hidden state in this 16-unit float64 model occupied 128 array bytes. Across
+30 requests, the 128-byte and 1,024-byte budgets peaked at exactly their limits,
+while the 8,192-byte budget retained 25 states and peaked at 3,200 bytes. Their
+recurrent-step counts were 218, 36 and 25, and every score matched uncached replay.
+See [reports/cache_byte_budget.json](reports/cache_byte_budget.json).
+
+This limit deliberately excludes Python tuples, dictionary buckets, allocator
+overhead and shared region arrays. It is a predictable state-array budget, not a
+whole-process memory cap. A future service adapter should combine it with process
+memory observation and request-level concurrency limits.

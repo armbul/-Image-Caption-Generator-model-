@@ -196,3 +196,17 @@ counts stayed at 1, 8 and 25 respectively. Outputs were exactly equivalent and
 all 71 tests passed. This is deterministic synthetic pressure, not production
 traffic or a byte-level memory measurement. Next add state-byte budgeting.
 
+## 2026-12-14: hidden-state byte budgets
+
+Added an optional positive byte limit to the spatial prefix cache. The cache now
+evicts until both its entry and hidden-array byte limits are satisfied. Diagnostics
+report state size plus current and peak retained bytes. Invalid Boolean, float,
+zero and negative budgets are rejected.
+
+The 16-unit float64 checkpoint uses 128 bytes per hidden array. On the existing
+30-request branch schedule, budgets of 128, 1,024 and 8,192 bytes peaked at 128,
+1,024 and 3,200 retained bytes, with 218, 36 and 25 recurrent steps. Every score
+matched uncached replay and all 73 tests passed. Counts exclude Python container,
+allocator and shared-region memory. Next observe full-process memory under
+concurrent request load.
+

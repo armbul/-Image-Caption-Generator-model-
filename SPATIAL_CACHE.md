@@ -33,4 +33,6 @@ over varied beam widths and prefix lengths.
 Optional per-session counters and the long-prefix pressure command are documented
 in [CACHE_PRESSURE.md](CACHE_PRESSURE.md). The counters do not alter scores and
 the pressure example compares every request with uncached replay.
+Callers can additionally set `max_bytes` to limit retained hidden-state array
+bytes. Entry and byte limits are enforced together.
 

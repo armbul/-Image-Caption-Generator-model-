@@ -110,4 +110,5 @@ Read the [cache timing benchmark](CACHE_BENCHMARK.md) for the measured command,
 raw samples, equivalence guard, in-memory beam-width matrix and limits.
 Read [bounded cache pressure](CACHE_PRESSURE.md) for observable occupancy,
 evictions, ancestor reuse and exact replay checks under long branching prefixes.
+The same guide now covers a tested hidden-state byte budget as well as entry count.
 

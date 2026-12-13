@@ -62,10 +62,12 @@ class SpatialCaptionRNN(CaptionRNN):
     def next_log_probs(self, features, prefix):
         return self._prefix(features, prefix)[0]
 
-    def cached_decoder(self, features, *, max_entries=128, stats=None):
+    def cached_decoder(self, features, *, max_entries=128, max_bytes=None, stats=None):
         """Bind one image to a bounded prefix cache for a single inference run."""
         if type(max_entries) is not int or max_entries < 1:
             raise ValueError('max_entries must be positive')
+        if max_bytes is not None and (type(max_bytes) is not int or max_bytes < 1):
+            raise ValueError('max_bytes must be a positive integer')
         if stats is not None and (type(stats) is not dict or stats):
             raise ValueError('stats must be an empty dictionary')
         _, regions = self._regions(features)
@@ -74,7 +76,8 @@ class SpatialCaptionRNN(CaptionRNN):
         params = self.params
         if stats is not None:
             stats.update(image_encodes=1, requests=0, exact_hits=0, ancestor_hits=0,
-                         cold_starts=0, recurrent_steps=0, evictions=0, peak_entries=0)
+                         cold_starts=0, recurrent_steps=0, evictions=0, peak_entries=0,
+                         state_bytes=initial.nbytes, current_bytes=0, peak_bytes=0)
 
         def next_scores(prefix):
             prefix = self._sequence(prefix, complete=False)
@@ -94,10 +97,14 @@ class SpatialCaptionRNN(CaptionRNN):
                 hidden, _, _, _ = self._step(regions, hidden, prefix[size - 1])
                 if stats is not None: stats['recurrent_steps'] += 1
                 states[prefix[:size]] = hidden
-                if len(states) > max_entries:
-                    states.popitem(last=False)
+                if stats is not None: stats['current_bytes'] += hidden.nbytes
+                while len(states) > max_entries or (max_bytes is not None and sum(v.nbytes for v in states.values()) > max_bytes):
+                    _, evicted = states.popitem(last=False)
                     if stats is not None: stats['evictions'] += 1
-                if stats is not None: stats['peak_entries'] = max(stats['peak_entries'], len(states))
+                    if stats is not None: stats['current_bytes'] -= evicted.nbytes
+                if stats is not None:
+                    stats['peak_entries'] = max(stats['peak_entries'], len(states))
+                    stats['peak_bytes'] = max(stats['peak_bytes'], stats['current_bytes'])
             return _log_softmax(hidden @ params['output_weight'] + params['output_bias'])
 
         return next_scores

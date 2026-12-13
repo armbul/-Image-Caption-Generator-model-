@@ -26,7 +26,8 @@ claims aligned with executable code and identify all synthetic examples.
    13.881 ms uncached and 6.324 ms cached. Real caption-quality and service-level
    latency evaluation remain pending. In-memory beam widths 1, 3 and 5 are now
    measured with exact equivalence checks. Long-prefix pressure diagnostics now
-   expose occupancy, evictions and recurrent reconstruction. Next: byte budgets.
+   expose occupancy, evictions and recurrent reconstruction. Hidden-state byte
+   budgets are now enforced. Next: process memory and concurrency observation.
 6. Add uncertainty or multilingual evaluation only with appropriate reviewed
    labels and enough examples to make the reported measurements meaningful.
 
@@ -51,4 +52,9 @@ cache eviction pressure.
 December 13 update. Added opt-in cache counters and a 30-request branching-prefix
 probe. Capacities 1, 8 and 64 performed 218, 36 and 25 recurrent steps, with 217,
 28 and 0 evictions. Every score matched uncached replay. All 71 tests passed.
+
+December 14 update. Added `max_bytes` alongside the entry limit. Budgets of 128,
+1,024 and 8,192 state-array bytes peaked at 128, 1,024 and 3,200 bytes and kept
+exact replay equivalence. All 73 tests passed. Python container overhead is not
+included in this budget.
 

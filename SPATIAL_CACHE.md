@@ -36,3 +36,7 @@ the pressure example compares every request with uncached replay.
 Callers can additionally set `max_bytes` to limit retained hidden-state array
 bytes. Entry and byte limits are enforced together.
 
+For multiple images, do not share this mutable callback between threads. The
+[concurrent inference helper](CONCURRENT_INFERENCE.md) creates one bounded cache
+per request, preserves input order and checks its results against serial decoding.
+

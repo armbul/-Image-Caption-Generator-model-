@@ -28,6 +28,9 @@ claims aligned with executable code and identify all synthetic examples.
    measured with exact equivalence checks. Long-prefix pressure diagnostics now
    expose occupancy, evictions and recurrent reconstruction. Hidden-state byte
    budgets are now enforced. Next: process memory and concurrency observation.
+   Request-local caches and ordered concurrent decoding are now tested. A 24-request
+   four-worker run matched serial predictions and bounded each cache to 1,024 state
+   bytes. Next: observe resident memory and queue pressure under sustained load.
 6. Add uncertainty or multilingual evaluation only with appropriate reviewed
    labels and enough examples to make the reported measurements meaningful.
 
@@ -57,4 +60,10 @@ December 14 update. Added `max_bytes` alongside the entry limit. Budgets of 128,
 1,024 and 8,192 state-array bytes peaked at 128, 1,024 and 3,200 bytes and kept
 exact replay equivalence. All 73 tests passed. Python container overhead is not
 included in this budget.
+
+December 15 update. Added bounded thread-pool decoding with one prefix cache per
+request and an exact serial equivalence guard. A 24-request run with four workers
+matched token IDs, scores and completion flags, with at most 1,024 retained state
+bytes per request. All 76 tests passed. The observed timing is only a local smoke
+measurement. Next measure full-process memory and queue behaviour.
 

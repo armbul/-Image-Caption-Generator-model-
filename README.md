@@ -111,4 +111,6 @@ raw samples, equivalence guard, in-memory beam-width matrix and limits.
 Read [bounded cache pressure](CACHE_PRESSURE.md) for observable occupancy,
 evictions, ancestor reuse and exact replay checks under long branching prefixes.
 The same guide now covers a tested hidden-state byte budget as well as entry count.
+Read [concurrent cached inference](CONCURRENT_INFERENCE.md) for request-local cache
+ownership, ordered thread-pool decoding, equivalence checks and measured limits.
 

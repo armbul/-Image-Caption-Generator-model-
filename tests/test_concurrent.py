@@ -1,0 +1,40 @@
+import unittest
+import numpy as np
+
+from captioning.concurrent import check_concurrency, decode_many
+from captioning.model import CaptionRNN
+from captioning.spatial import SpatialCaptionRNN
+
+
+class ConcurrentDecodeTests(unittest.TestCase):
+    def setUp(self):
+        rng = np.random.default_rng(17)
+        self.rows = rng.random((12, 192))
+        self.model = SpatialCaptionRNN(seed=11)
+
+    def test_concurrent_predictions_equal_serial_and_caches_are_isolated(self):
+        report = check_concurrency(self.model, self.rows, workers=4,
+                                   beam_size=3, max_new_tokens=5, max_bytes=512)
+        self.assertTrue(report['predictions_equivalent'])
+        self.assertEqual(report['requests'], 12)
+        self.assertEqual(report['cache']['image_encodes'], 12)
+        self.assertLessEqual(report['cache']['max_peak_bytes'], 512)
+
+    def test_results_keep_input_order(self):
+        concurrent = decode_many(self.model, self.rows, workers=3, max_new_tokens=4)
+        serial = decode_many(self.model, self.rows, workers=1, max_new_tokens=4)
+        self.assertEqual([(r['greedy']['token_ids'], r['beam']['token_ids']) for r in concurrent],
+                         [(r['greedy']['token_ids'], r['beam']['token_ids']) for r in serial])
+        self.assertEqual(len({id(r['cache']) for r in concurrent}), len(concurrent))
+
+    def test_invalid_model_workers_and_empty_input_fail_before_work(self):
+        with self.assertRaisesRegex(ValueError, 'spatial model'):
+            decode_many(CaptionRNN(), self.rows)
+        for workers in (0, -1, True):
+            with self.assertRaisesRegex(ValueError, 'workers'):
+                decode_many(self.model, self.rows, workers=workers)
+        with self.assertRaisesRegex(ValueError, 'feature row'):
+            decode_many(self.model, [], workers=2)
+
+
+if __name__ == '__main__': unittest.main()

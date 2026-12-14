@@ -210,3 +210,17 @@ matched uncached replay and all 73 tests passed. Counts exclude Python container
 allocator and shared-region memory. Next observe full-process memory under
 concurrent request load.
 
+## 2026-12-15: isolated concurrent request caches
+
+Added an ordered thread-pool helper that creates a fresh spatial prefix-cache
+closure and stats collector for every request. Greedy and beam reuse within one
+request, while images never share mutable cache state. The command compares a
+one-worker run with the requested worker count and fails on any prediction change.
+
+The working example repeated the three synthetic test inputs across 24 requests
+with four workers and a 1,024-byte state limit. Token IDs, scores and completion
+flags matched serial decoding. Every request encoded its own image once and no
+cache exceeded eight entries or 1,024 retained state bytes. Observed times were
+37.407 ms serial and 31.446 ms concurrent, but this is not a throughput claim.
+All 76 tests passed. Next observe process memory and bounded request queues.
+

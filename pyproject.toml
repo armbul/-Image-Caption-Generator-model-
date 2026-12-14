@@ -21,6 +21,7 @@ caption-evaluate = "captioning.evaluation:main"
 caption-benchmark = "captioning.benchmark:main"
 caption-benchmark-memory = "captioning.in_memory_benchmark:main"
 caption-cache-pressure = "captioning.cache_pressure:main"
+caption-concurrent-check = "captioning.concurrent:main"
 agentic-eval = "agentic_lab.demo:main"
 
 [tool.setuptools.packages.find]

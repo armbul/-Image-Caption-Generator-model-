@@ -1,0 +1,47 @@
+# Concurrent cached inference
+
+## Problem and current behaviour
+
+The spatial prefix cache is mutable. Sharing one cache callback between requests
+would mix prefixes, counters and eviction pressure. `decode_many` instead creates
+one `cached_decoder` closure for every image, then schedules those independent
+requests on a bounded thread pool. Results retain input order even if workers
+finish in another order.
+
+Each request gets its own entry and byte limits. The model parameters are read
+only during decoding. Greedy and beam search share the request-local cache because
+they use the same image and weights. No cache is shared between images.
+
+## Reproduce the working example
+
+Train or reuse a spatial checkpoint, then run:
+
+```bash
+python -m captioning.concurrent \
+  --checkpoint artifacts/spatial-cache/model.npz \
+  --manifest examples/rgb_dataset/manifest.json \
+  --workers 4 --requests 24 --beam-size 3 --max-bytes 1024
+```
+
+The command first decodes the same ordered inputs with one worker and then four.
+It refuses to print success if token IDs, scores or completion flags differ. The
+recorded local run processed 24 repeated synthetic test requests. Predictions
+were equivalent, 24 request-local image encodes were recorded, and the largest
+cache retained 1,024 hidden-state bytes across eight entries. Observed times were
+37.407 ms serial and 31.446 ms with four workers.
+
+Those timings are one tiny CPU run, not a throughput or scaling benchmark. Python
+threads may not speed up other models, machines or request mixes. The useful result
+is exact ordered equivalence plus seperate cache ownership, not the timing ratio.
+
+## Tests, failures and tradeoffs
+
+Tests cover 12 concurrent requests, serial equivalence, input ordering, unique
+stats objects, byte-budget enforcement, bad worker counts, empty inputs and the
+wrong model type. All 76 repository tests passed.
+
+The helper is in-process and does not isolate a crashing model. It has no queue
+limit, cancellation, admission control, batching or per-request deadline. Shared
+model arrays must remain immutable while workers run. Full-process memory, Python
+container overhead and service latency are not measured. Next work should observe
+resident memory under sustained load before adding a service adapter.

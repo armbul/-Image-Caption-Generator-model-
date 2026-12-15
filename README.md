@@ -114,3 +114,5 @@ The same guide now covers a tested hidden-state byte budget as well as entry cou
 Read [concurrent cached inference](CONCURRENT_INFERENCE.md) for request-local cache
 ownership, ordered thread-pool decoding, equivalence checks and measured limits.
 
+See [bounded request submission](CONCURRENT_INFERENCE.md) for the latest behaviour and reproduction steps.
+

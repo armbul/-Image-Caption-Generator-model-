@@ -1,12 +1,26 @@
 import unittest
 import numpy as np
 
-from captioning.concurrent import check_concurrency, decode_many
+from captioning.concurrent import check_concurrency, decode_many, iter_decode
 from captioning.model import CaptionRNN
 from captioning.spatial import SpatialCaptionRNN
 
 
 class ConcurrentDecodeTests(unittest.TestCase):
+    def test_stream_only_pulls_a_bounded_window(self):
+        seen = []
+        def source():
+            for index, row in enumerate(self.rows):
+                seen.append(index)
+                yield row
+        with self.subTest('ordered lazy results'):
+            stream = iter_decode(self.model, source(), workers=4, max_pending=2)
+            self.addCleanup(stream.close)
+            first = next(stream)
+            self.assertEqual(seen, [0, 1])
+            self.assertEqual([first, *stream], decode_many(self.model, self.rows, workers=1))
+        with self.assertRaisesRegex(ValueError, 'max_pending'):
+            list(iter_decode(self.model, self.rows, max_pending=True))
     def setUp(self):
         rng = np.random.default_rng(17)
         self.rows = rng.random((12, 192))

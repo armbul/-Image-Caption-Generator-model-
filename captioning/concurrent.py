@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from collections import deque
 from dataclasses import asdict
 import hashlib
 import json
 from pathlib import Path
+from itertools import islice
 from time import perf_counter_ns
 
 from .dataset import load_dataset
@@ -29,17 +31,35 @@ def decode_one(model, features, *, beam_size=3, max_new_tokens=8,
     return {'greedy': asdict(greedy), 'beam': asdict(beam), 'cache': stats}
 
 
-def decode_many(model, feature_rows, *, workers=4, **decode_options):
-    """Decode in input order while keeping request caches seperate."""
+def iter_decode(model, feature_rows, *, workers=4, max_pending=None, **decode_options):
+    """Yield ordered predictions with a bounded window of submitted requests."""
     if not isinstance(model, SpatialCaptionRNN):
         raise ValueError('Concurrent decoding requires a spatial model')
     if type(workers) is not int or workers < 1:
         raise ValueError('workers must be a positive integer')
-    rows = tuple(feature_rows)
-    if not rows:
-        raise ValueError('At least one feature row is required')
+    if max_pending is None:
+        max_pending = workers
+    if type(max_pending) is not int or max_pending < 1:
+        raise ValueError('max_pending must be a positive integer')
+    rows = iter(feature_rows)
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        return list(pool.map(lambda row: decode_one(model, row, **decode_options), rows))
+        pending = deque(pool.submit(decode_one, model, row, **decode_options)
+                        for row in islice(rows, max_pending))
+        try:
+            while pending:
+                yield pending.popleft().result()
+                for row in islice(rows, 1):
+                    pending.append(pool.submit(decode_one, model, row, **decode_options))
+        finally:
+            for future in pending:
+                future.cancel()
+
+
+def decode_many(model, feature_rows, *, workers=4, **decode_options):
+    results = list(iter_decode(model, feature_rows, workers=workers, **decode_options))
+    if not results:
+        raise ValueError('At least one feature row is required')
+    return results
 
 
 def _receipt(rows):

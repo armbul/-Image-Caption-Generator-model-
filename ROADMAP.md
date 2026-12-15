@@ -67,3 +67,5 @@ matched token IDs, scores and completion flags, with at most 1,024 retained stat
 bytes per request. All 76 tests passed. The observed timing is only a local smoke
 measurement. Next measure full-process memory and queue behaviour.
 
+December 16 update. Bounded request submission. See [the feature guide](CONCURRENT_INFERENCE.md) for verification and next steps.
+

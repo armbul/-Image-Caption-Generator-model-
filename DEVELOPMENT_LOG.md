@@ -224,3 +224,7 @@ cache exceeded eight entries or 1,024 retained state bytes. Observed times were
 37.407 ms serial and 31.446 ms concurrent, but this is not a throughput claim.
 All 76 tests passed. Next observe process memory and bounded request queues.
 
+## 2026-12-16: Bounded request submission
+
+Use `iter_decode(model, rows, workers=4, max_pending=2)` to consume ordered predictions as they arrive. The iterator initially pulls at most two input rows and refills one slot when the caller resumes it. `decode_many` collects the same iterator into a list. Pending futures are cancelled on early close where possible, and running work finishes before shutdown. A slow leading request can delay later results. The window bounds submitted requests, while the existing cache settings bound per-request state. The regression example observed two input pulls before the first output and matched all 12 serial results. All 77 tests passed. Next measure resident memory under sustained load.
+

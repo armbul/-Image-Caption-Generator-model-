@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 from itertools import islice
 from time import perf_counter_ns
+import numpy as np
 
 from .dataset import load_dataset
 from .model import VOCABULARY
@@ -43,13 +44,17 @@ def iter_decode(model, feature_rows, *, workers=4, max_pending=None, **decode_op
         raise ValueError('max_pending must be a positive integer')
     rows = iter(feature_rows)
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        pending = deque(pool.submit(decode_one, model, row, **decode_options)
-                        for row in islice(rows, max_pending))
+        def submit(row):
+            # Some input streams refill the same NumPy buffer on every pull.
+            return pool.submit(decode_one, model, np.array(row, copy=True), **decode_options)
+        pending = deque()
         try:
+            for row in islice(rows, max_pending):
+                pending.append(submit(row))
             while pending:
                 yield pending.popleft().result()
                 for row in islice(rows, 1):
-                    pending.append(pool.submit(decode_one, model, row, **decode_options))
+                    pending.append(submit(row))
         finally:
             for future in pending:
                 future.cancel()

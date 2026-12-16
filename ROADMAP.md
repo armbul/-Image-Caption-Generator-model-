@@ -69,3 +69,5 @@ measurement. Next measure full-process memory and queue behaviour.
 
 December 16 update. Bounded request submission. See [the feature guide](CONCURRENT_INFERENCE.md) for verification and next steps.
 
+December 17 update. Snapshot streamed caption inputs. See [the feature guide](CONCURRENT_INFERENCE.md) for results and next steps.
+

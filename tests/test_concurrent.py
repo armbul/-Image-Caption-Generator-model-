@@ -7,6 +7,18 @@ from captioning.spatial import SpatialCaptionRNN
 
 
 class ConcurrentDecodeTests(unittest.TestCase):
+    def test_reused_input_buffer_preserves_each_rows_pixels(self):
+        from unittest.mock import patch
+        def source():
+            buffer = self.rows[0].copy()
+            for row in self.rows:
+                buffer[:] = row
+                yield buffer
+        with patch('captioning.concurrent.decode_one', side_effect=lambda model, row: row) as decode:
+            outputs = list(iter_decode(self.model, source(), workers=2, max_pending=3))
+        self.assertEqual(decode.call_count, len(self.rows))
+        np.testing.assert_array_equal(outputs, self.rows)
+
     def test_stream_only_pulls_a_bounded_window(self):
         seen = []
         def source():

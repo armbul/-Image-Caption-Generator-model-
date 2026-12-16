@@ -49,3 +49,7 @@ resident memory under sustained load before adding a service adapter.
 ## Bounded request submission
 
 Use `iter_decode(model, rows, workers=4, max_pending=2)` to consume ordered predictions as they arrive. The iterator initially pulls at most two input rows and refills one slot when the caller resumes it. `decode_many` collects the same iterator into a list. Pending futures are cancelled on early close where possible, and running work finishes before shutdown. A slow leading request can delay later results. The window bounds submitted requests, while the existing cache settings bound per-request state. The regression example observed two input pulls before the first output and matched all 12 serial results. All 77 tests passed. Next measure resident memory under sustained load.
+
+## Snapshot streamed caption inputs
+
+The dispatcher copies each feature row before submitting it to a worker. A generator can now refill the same NumPy array on every iteration and each worker still receives the pixels from its own input. Run `python -m unittest discover -s tests -p test_concurrent.py` to reproduce the 12-row buffer reuse check. All 78 tests passed. Each pending request holds one feature copy, so the next step is measuring resident memory under sustained load.

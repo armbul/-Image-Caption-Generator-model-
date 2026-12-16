@@ -116,3 +116,5 @@ ownership, ordered thread-pool decoding, equivalence checks and measured limits.
 
 See [bounded request submission](CONCURRENT_INFERENCE.md) for the latest behaviour and reproduction steps.
 
+See [snapshot streamed caption inputs](CONCURRENT_INFERENCE.md) for the behaviour and reproduction steps.
+

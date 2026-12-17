@@ -7,6 +7,15 @@ from captioning.spatial import SpatialCaptionRNN
 
 
 class ConcurrentDecodeTests(unittest.TestCase):
+    @unittest.skipUnless(__import__('sys').platform == 'linux', 'Linux RSS units')
+    def test_memory_probe_preserves_digest_across_windows(self):
+        from captioning.stream_memory import probe
+        serial = probe(self.model, self.rows, requests=6, workers=1, max_pending=1)
+        parallel = probe(self.model, self.rows, requests=6, workers=2, max_pending=4)
+        self.assertEqual(serial['result_digest'], parallel['result_digest'])
+        self.assertGreaterEqual(parallel['peak_after_kib'], parallel['peak_before_kib'])
+        self.assertEqual(parallel['requests'], 6)
+
     def test_reused_input_buffer_preserves_each_rows_pixels(self):
         from unittest.mock import patch
         def source():

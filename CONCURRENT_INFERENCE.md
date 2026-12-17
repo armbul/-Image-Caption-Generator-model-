@@ -53,3 +53,7 @@ Use `iter_decode(model, rows, workers=4, max_pending=2)` to consume ordered pred
 ## Snapshot streamed caption inputs
 
 The dispatcher copies each feature row before submitting it to a worker. A generator can now refill the same NumPy array on every iteration and each worker still receives the pixels from its own input. Run `python -m unittest discover -s tests -p test_concurrent.py` to reproduce the 12-row buffer reuse check. All 78 tests passed. Each pending request holds one feature copy, so the next step is measuring resident memory under sustained load.
+
+## Measure peak RSS during streamed decoding
+
+On Linux, run `python -m captioning.stream_memory --checkpoint MODEL.npz --manifest examples/rgb_dataset/manifest.json --workers 4 --requests 1000 --max-pending 4`, using a spatial checkpoint from the setup above. Repeat in a fresh process with `--max-pending 128`. The probe cycles through synthetic test features, hashes each ordered result and discards it. One local comparison returned identical digests. Peak RSS went from 27,516 to 27,900 KiB with a window of 4 and from 27,520 to 28,416 KiB with a window of 128. Peak RSS includes imports, model data and allocator effects. A single comparison cannot isolate queue memory. All 79 tests passed. Next repeat across fresh processes and report the spread.

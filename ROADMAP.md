@@ -71,3 +71,5 @@ December 16 update. Bounded request submission. See [the feature guide](CONCURRE
 
 December 17 update. Snapshot streamed caption inputs. See [the feature guide](CONCURRENT_INFERENCE.md) for results and next steps.
 
+December 18 update. Measure peak RSS during streamed decoding. See [the feature guide](CONCURRENT_INFERENCE.md) for results and next steps.
+

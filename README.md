@@ -118,3 +118,5 @@ See [bounded request submission](CONCURRENT_INFERENCE.md) for the latest behavio
 
 See [snapshot streamed caption inputs](CONCURRENT_INFERENCE.md) for the behaviour and reproduction steps.
 
+See [measure peak rss during streamed decoding](CONCURRENT_INFERENCE.md) for reproduction steps.
+

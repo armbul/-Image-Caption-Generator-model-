@@ -73,3 +73,5 @@ December 17 update. Snapshot streamed caption inputs. See [the feature guide](CO
 
 December 18 update. Measure peak RSS during streamed decoding. See [the feature guide](CONCURRENT_INFERENCE.md) for results and next steps.
 
+December 19 update. Repeat streaming RSS probes in fresh processes. See [the feature guide](CONCURRENT_INFERENCE.md) for results and next steps.
+

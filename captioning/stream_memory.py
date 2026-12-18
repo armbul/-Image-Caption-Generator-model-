@@ -3,6 +3,8 @@ import argparse
 import hashlib
 import json
 import resource
+from statistics import median
+import subprocess
 import sys
 
 from .concurrent import iter_decode
@@ -26,6 +28,20 @@ def probe(model, features, *, requests, workers, max_pending):
             'result_digest': receipt.hexdigest()}
 
 
+def repeat_probe(args):
+    command = [sys.executable, '-m', 'captioning.stream_memory',
+               '--checkpoint', args.checkpoint, '--manifest', args.manifest,
+               '--requests', str(args.requests), '--workers', str(args.workers),
+               '--max-pending', str(args.max_pending)]
+    runs = [json.loads(subprocess.check_output(command, text=True))
+            for _ in range(args.repetitions)]
+    if len({run['result_digest'] for run in runs}) != 1:
+        raise RuntimeError('Fresh process runs produced different result digests')
+    peaks = [run['peak_after_kib'] for run in runs]
+    return {'runs': runs, 'peak_range_kib': [min(peaks), max(peaks)],
+            'median_peak_kib': median(peaks)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--checkpoint', required=True)
@@ -33,7 +49,13 @@ def main():
     parser.add_argument('--requests', type=int, default=1000)
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--max-pending', type=int, default=4)
+    parser.add_argument('--repetitions', type=int, default=1)
     args = parser.parse_args()
+    if args.repetitions < 1:
+        parser.error('--repetitions must be positive')
+    if args.repetitions > 1:
+        print(json.dumps(repeat_probe(args), indent=2))
+        return
     features, _ = load_dataset(args.manifest).partition('test')
     report = probe(SpatialCaptionRNN.load(args.checkpoint), features,
                    requests=args.requests, workers=args.workers, max_pending=args.max_pending)

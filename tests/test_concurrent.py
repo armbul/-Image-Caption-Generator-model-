@@ -8,6 +8,22 @@ from captioning.spatial import SpatialCaptionRNN
 
 class ConcurrentDecodeTests(unittest.TestCase):
     @unittest.skipUnless(__import__('sys').platform == 'linux', 'Linux RSS units')
+    def test_repeat_probe_reports_fresh_process_samples(self):
+        from argparse import Namespace
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from captioning.stream_memory import repeat_probe
+        manifest = Path(__file__).resolve().parents[1] / 'examples/rgb_dataset/manifest.json'
+        with TemporaryDirectory() as folder:
+            checkpoint = str(Path(folder) / 'model.npz')
+            self.model.save(checkpoint)
+            report = repeat_probe(Namespace(checkpoint=checkpoint, manifest=str(manifest),
+                                            requests=3, workers=1, max_pending=1, repetitions=2))
+        self.assertEqual(len(report['runs']), 2)
+        peaks = [run['peak_after_kib'] for run in report['runs']]
+        self.assertEqual(report['peak_range_kib'], [min(peaks), max(peaks)])
+
+    @unittest.skipUnless(__import__('sys').platform == 'linux', 'Linux RSS units')
     def test_memory_probe_preserves_digest_across_windows(self):
         from captioning.stream_memory import probe
         serial = probe(self.model, self.rows, requests=6, workers=1, max_pending=1)

@@ -120,3 +120,5 @@ See [snapshot streamed caption inputs](CONCURRENT_INFERENCE.md) for the behaviou
 
 See [measure peak rss during streamed decoding](CONCURRENT_INFERENCE.md) for reproduction steps.
 
+See [repeat streaming rss probes in fresh processes](CONCURRENT_INFERENCE.md) for reproduction steps.
+

@@ -57,3 +57,7 @@ The dispatcher copies each feature row before submitting it to a worker. A gener
 ## Measure peak RSS during streamed decoding
 
 On Linux, run `python -m captioning.stream_memory --checkpoint MODEL.npz --manifest examples/rgb_dataset/manifest.json --workers 4 --requests 1000 --max-pending 4`, using a spatial checkpoint from the setup above. Repeat in a fresh process with `--max-pending 128`. The probe cycles through synthetic test features, hashes each ordered result and discards it. One local comparison returned identical digests. Peak RSS went from 27,516 to 27,900 KiB with a window of 4 and from 27,520 to 28,416 KiB with a window of 128. Peak RSS includes imports, model data and allocator effects. A single comparison cannot isolate queue memory. All 79 tests passed. Next repeat across fresh processes and report the spread.
+
+## Repeat streaming RSS probes in fresh processes
+
+Add `--repetitions 3` to the Linux command above. A fresh Python process loads the same checkpoint and fixture for each repetition. The parent checks that all output digests agree and reports the individual samples, range and median. For 1,000 requests per run with four workers and four pending slots, the peaks were 28,648, 28,532 and 28,904 KiB. All digests matched and all 80 tests passed. Process startup, allocator behaviour and shared libraries contribute to these peaks. Next compare repeated samples across queue depths.

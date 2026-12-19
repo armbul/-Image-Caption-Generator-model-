@@ -1,5 +1,6 @@
 """Measure peak process RSS while consuming synthetic caption requests on Linux."""
 import argparse
+from copy import copy
 import hashlib
 import json
 import resource
@@ -42,6 +43,18 @@ def repeat_probe(args):
             'median_peak_kib': median(peaks)}
 
 
+def compare_windows(args, windows):
+    reports = {}
+    for size in windows:
+        setting = copy(args)
+        setting.max_pending = size
+        reports[str(size)] = repeat_probe(setting)
+    digests = {report['runs'][0]['result_digest'] for report in reports.values()}
+    if len(digests) != 1:
+        raise RuntimeError('Queue depths produced different result digests')
+    return {'result_digest': digests.pop(), 'windows': reports}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--checkpoint', required=True)
@@ -50,9 +63,15 @@ def main():
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--max-pending', type=int, default=4)
     parser.add_argument('--repetitions', type=int, default=1)
+    parser.add_argument('--compare-windows', type=int, nargs='+')
     args = parser.parse_args()
     if args.repetitions < 1:
         parser.error('--repetitions must be positive')
+    if args.compare_windows:
+        if min(args.compare_windows) < 1 or len(set(args.compare_windows)) != len(args.compare_windows):
+            parser.error('--compare-windows requires positive, distinct depths')
+        print(json.dumps(compare_windows(args, args.compare_windows), indent=2))
+        return
     if args.repetitions > 1:
         print(json.dumps(repeat_probe(args), indent=2))
         return

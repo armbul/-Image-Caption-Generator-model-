@@ -122,3 +122,5 @@ See [measure peak rss during streamed decoding](CONCURRENT_INFERENCE.md) for rep
 
 See [repeat streaming rss probes in fresh processes](CONCURRENT_INFERENCE.md) for reproduction steps.
 
+See [compare queue depths in fresh processes](CONCURRENT_INFERENCE.md) for reproduction steps.
+

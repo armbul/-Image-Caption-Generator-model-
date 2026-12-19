@@ -12,13 +12,16 @@ class ConcurrentDecodeTests(unittest.TestCase):
         from argparse import Namespace
         from pathlib import Path
         from tempfile import TemporaryDirectory
-        from captioning.stream_memory import repeat_probe
+        from captioning.stream_memory import compare_windows
         manifest = Path(__file__).resolve().parents[1] / 'examples/rgb_dataset/manifest.json'
         with TemporaryDirectory() as folder:
             checkpoint = str(Path(folder) / 'model.npz')
             self.model.save(checkpoint)
-            report = repeat_probe(Namespace(checkpoint=checkpoint, manifest=str(manifest),
-                                            requests=3, workers=1, max_pending=1, repetitions=2))
+            matrix = compare_windows(Namespace(checkpoint=checkpoint, manifest=str(manifest),
+                                               requests=3, workers=1, repetitions=2), [1, 4])
+        self.assertEqual(list(matrix['windows']), ['1', '4'])
+        report = matrix['windows']['4']
+        self.assertTrue(all(run['max_pending'] == 4 for run in report['runs']))
         self.assertEqual(len(report['runs']), 2)
         peaks = [run['peak_after_kib'] for run in report['runs']]
         self.assertEqual(report['peak_range_kib'], [min(peaks), max(peaks)])

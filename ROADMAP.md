@@ -75,3 +75,5 @@ December 18 update. Measure peak RSS during streamed decoding. See [the feature 
 
 December 19 update. Repeat streaming RSS probes in fresh processes. See [the feature guide](CONCURRENT_INFERENCE.md) for results and next steps.
 
+December 20 update. Compare queue depths in fresh processes. See [the feature guide](CONCURRENT_INFERENCE.md) for results and next steps.
+

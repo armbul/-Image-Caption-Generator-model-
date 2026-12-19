@@ -240,3 +240,7 @@ On Linux, run `python -m captioning.stream_memory --checkpoint MODEL.npz --manif
 
 Add `--repetitions 3` to the Linux command above. A fresh Python process loads the same checkpoint and fixture for each repetition. The parent checks that all output digests agree and reports the individual samples, range and median. For 1,000 requests per run with four workers and four pending slots, the peaks were 28,648, 28,532 and 28,904 KiB. All digests matched and all 80 tests passed. Process startup, allocator behaviour and shared libraries contribute to these peaks. Next compare repeated samples across queue depths.
 
+## 2026-12-20 Compare queue depths in fresh processes
+
+On Linux, add `--requests 500 --repetitions 3 --compare-windows 4 128` to the probe command. The parent runs each depth in fresh processes and checks one ordered output digest across all six runs. With four workers, median peak RSS was 28,576 KiB at depth 4 (28,448 to 28,672) and 29,216 KiB at depth 128 (29,088 to 29,220). All digests matched and 80 tests passed. These are synthetic process peaks on one host. Next measure latency and memory together.
+

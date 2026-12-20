@@ -7,6 +7,7 @@ import resource
 from statistics import median
 import subprocess
 import sys
+from time import perf_counter_ns
 
 from .concurrent import iter_decode
 from .dataset import load_dataset
@@ -21,9 +22,12 @@ def probe(model, features, *, requests, workers, max_pending):
     before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     receipt = hashlib.sha256()
     rows = (features[index % len(features)] for index in range(requests))
+    started = perf_counter_ns()
     for result in iter_decode(model, rows, workers=workers, max_pending=max_pending):
         receipt.update(json.dumps(result, sort_keys=True).encode() + b'\n')
+    elapsed = (perf_counter_ns() - started) / 1_000_000
     return {'requests': requests, 'workers': workers, 'max_pending': max_pending,
+            'elapsed_ms': elapsed,
             'peak_before_kib': before,
             'peak_after_kib': resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
             'result_digest': receipt.hexdigest()}
@@ -39,7 +43,9 @@ def repeat_probe(args):
     if len({run['result_digest'] for run in runs}) != 1:
         raise RuntimeError('Fresh process runs produced different result digests')
     peaks = [run['peak_after_kib'] for run in runs]
+    times = [run['elapsed_ms'] for run in runs]
     return {'runs': runs, 'peak_range_kib': [min(peaks), max(peaks)],
+            'elapsed_range_ms': [min(times), max(times)], 'median_elapsed_ms': median(times),
             'median_peak_kib': median(peaks)}
 
 

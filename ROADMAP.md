@@ -77,3 +77,5 @@ December 19 update. Repeat streaming RSS probes in fresh processes. See [the fea
 
 December 20 update. Compare queue depths in fresh processes. See [the feature guide](CONCURRENT_INFERENCE.md) for results and next steps.
 
+December 21 update. Report elapsed time alongside peak memory. See [the feature guide](CONCURRENT_INFERENCE.md) for results and next steps.
+

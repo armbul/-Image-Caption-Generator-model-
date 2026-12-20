@@ -244,3 +244,7 @@ Add `--repetitions 3` to the Linux command above. A fresh Python process loads t
 
 On Linux, add `--requests 500 --repetitions 3 --compare-windows 4 128` to the probe command. The parent runs each depth in fresh processes and checks one ordered output digest across all six runs. With four workers, median peak RSS was 28,576 KiB at depth 4 (28,448 to 28,672) and 29,216 KiB at depth 128 (29,088 to 29,220). All digests matched and 80 tests passed. These are synthetic process peaks on one host. Next measure latency and memory together.
 
+## 2026-12-21 Report elapsed time alongside peak memory
+
+The Linux probe now times the complete stream, including queueing, decoding and hashing, after model and fixture loading. Reuse the command above with `--requests 500 --repetitions 3 --compare-windows 4 128`. The four-slot median was 805.8 ms and 28,452 KiB. The 128-slot median was 699.4 ms and 28,972 KiB. All six output digests matched and 80 tests passed. Elapsed ranges overlapped (697.5 to 825.6 ms and 683.1 to 748.2 ms), and these were whole-stream samples on one host. Next interleave queue depths and measure per-request latency.
+

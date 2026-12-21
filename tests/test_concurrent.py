@@ -20,6 +20,7 @@ class ConcurrentDecodeTests(unittest.TestCase):
             matrix = compare_windows(Namespace(checkpoint=checkpoint, manifest=str(manifest),
                                                requests=3, workers=1, repetitions=2), [1, 4])
         self.assertEqual(list(matrix['windows']), ['1', '4'])
+        self.assertEqual(matrix['execution_order'], [1, 4, 4, 1])
         report = matrix['windows']['4']
         self.assertTrue(all(run['max_pending'] == 4 for run in report['runs']))
         self.assertEqual(len(report['runs']), 2)

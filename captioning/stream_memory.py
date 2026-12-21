@@ -33,13 +33,19 @@ def probe(model, features, *, requests, workers, max_pending):
             'result_digest': receipt.hexdigest()}
 
 
-def repeat_probe(args):
+def run_probe_process(args):
     command = [sys.executable, '-m', 'captioning.stream_memory',
                '--checkpoint', args.checkpoint, '--manifest', args.manifest,
                '--requests', str(args.requests), '--workers', str(args.workers),
                '--max-pending', str(args.max_pending)]
-    runs = [json.loads(subprocess.check_output(command, text=True))
-            for _ in range(args.repetitions)]
+    return json.loads(subprocess.check_output(command, text=True))
+
+
+def repeat_probe(args):
+    return summarize([run_probe_process(args) for _ in range(args.repetitions)])
+
+
+def summarize(runs):
     if len({run['result_digest'] for run in runs}) != 1:
         raise RuntimeError('Fresh process runs produced different result digests')
     peaks = [run['peak_after_kib'] for run in runs]
@@ -50,15 +56,25 @@ def repeat_probe(args):
 
 
 def compare_windows(args, windows):
-    reports = {}
+    settings = {}
     for size in windows:
         setting = copy(args)
         setting.max_pending = size
-        reports[str(size)] = repeat_probe(setting)
+        settings[str(size)] = setting
+    samples = {key: [] for key in settings}
+    keys = list(settings)
+    order = []
+    for index in range(args.repetitions):
+        # Alternate which depth goes first when there are two settings.
+        round_keys = keys[index % len(keys):] + keys[:index % len(keys)]
+        for key in round_keys:
+            samples[key].append(run_probe_process(settings[key]))
+            order.append(int(key))
+    reports = {key: summarize(runs) for key, runs in samples.items()}
     digests = {report['runs'][0]['result_digest'] for report in reports.values()}
     if len(digests) != 1:
         raise RuntimeError('Queue depths produced different result digests')
-    return {'result_digest': digests.pop(), 'windows': reports}
+    return {'result_digest': digests.pop(), 'execution_order': order, 'windows': reports}
 
 
 def main():

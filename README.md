@@ -126,3 +126,5 @@ See [compare queue depths in fresh processes](CONCURRENT_INFERENCE.md) for repro
 
 See [report elapsed time alongside peak memory](CONCURRENT_INFERENCE.md) for reproduction steps.
 
+See [interleave queue depths in memory benchmarks](CONCURRENT_INFERENCE.md) for reproduction steps.
+

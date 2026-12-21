@@ -69,3 +69,7 @@ On Linux, add `--requests 500 --repetitions 3 --compare-windows 4 128` to the pr
 ## Report elapsed time alongside peak memory
 
 The Linux probe now times the complete stream, including queueing, decoding and hashing, after model and fixture loading. Reuse the command above with `--requests 500 --repetitions 3 --compare-windows 4 128`. The four-slot median was 805.8 ms and 28,452 KiB. The 128-slot median was 699.4 ms and 28,972 KiB. All six output digests matched and 80 tests passed. Elapsed ranges overlapped (697.5 to 825.6 ms and 683.1 to 748.2 ms), and these were whole-stream samples on one host. Next interleave queue depths and measure per-request latency.
+
+## Interleave queue depths in memory benchmarks
+
+The comparison rotates which depth runs first in each repetition and records the actual execution order. This reduces the chance that all samples for one depth run during the same period of host activity. With `--requests 250 --repetitions 3 --compare-windows 4 128`, the order was 4, 128, 128, 4, 4, 128. All six synthetic outputs matched. Median elapsed time and peak RSS were 629.2 ms and 28,352 KiB at depth 4, and 541.6 ms and 28,916 KiB at depth 128. All 80 tests passed. This is a small whole-stream comparison on one host. Next measure per-request latency.

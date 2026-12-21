@@ -79,3 +79,5 @@ December 20 update. Compare queue depths in fresh processes. See [the feature gu
 
 December 21 update. Report elapsed time alongside peak memory. See [the feature guide](CONCURRENT_INFERENCE.md) for results and next steps.
 
+December 22 update. Interleave queue depths in memory benchmarks. See [the feature guide](CONCURRENT_INFERENCE.md) for results and next steps.
+

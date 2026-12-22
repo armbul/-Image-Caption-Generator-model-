@@ -81,3 +81,5 @@ December 21 update. Report elapsed time alongside peak memory. See [the feature 
 
 December 22 update. Interleave queue depths in memory benchmarks. See [the feature guide](CONCURRENT_INFERENCE.md) for results and next steps.
 
+December 23 update. Measure ordered request delivery latency. See [the feature guide](CONCURRENT_INFERENCE.md) for results and next steps.
+

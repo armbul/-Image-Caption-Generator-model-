@@ -73,3 +73,7 @@ The Linux probe now times the complete stream, including queueing, decoding and 
 ## Interleave queue depths in memory benchmarks
 
 The comparison rotates which depth runs first in each repetition and records the actual execution order. This reduces the chance that all samples for one depth run during the same period of host activity. With `--requests 250 --repetitions 3 --compare-windows 4 128`, the order was 4, 128, 128, 4, 4, 128. All six synthetic outputs matched. Median elapsed time and peak RSS were 629.2 ms and 28,352 KiB at depth 4, and 541.6 ms and 28,916 KiB at depth 128. All 80 tests passed. This is a small whole-stream comparison on one host. Next measure per-request latency.
+
+## Measure ordered request delivery latency
+
+The Linux probe measures each request from its input snapshot through ordered delivery. This includes queue time and waiting for earlier results. Run the existing probe with `--requests 250 --compare-windows 4 128`. On one synthetic run per depth, median and p95 were 4.38 and 7.19 ms at depth 4, and 132.96 and 236.48 ms at depth 128. Outputs matched and 80 tests passed. These timings include consumer pacing, and the probe stores one timing sample per request for exact quantiles. Next repeat the comparison and report the spread.

@@ -39,6 +39,8 @@ class ConcurrentDecodeTests(unittest.TestCase):
         self.assertEqual(serial['result_digest'], parallel['result_digest'])
         self.assertGreaterEqual(parallel['peak_after_kib'], parallel['peak_before_kib'])
         self.assertEqual(parallel['requests'], 6)
+        self.assertGreater(parallel['median_request_ms'], 0)
+        self.assertGreaterEqual(parallel['p95_request_ms'], parallel['median_request_ms'])
 
     def test_reused_input_buffer_preserves_each_rows_pixels(self):
         from unittest.mock import patch

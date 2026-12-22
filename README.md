@@ -128,3 +128,5 @@ See [report elapsed time alongside peak memory](CONCURRENT_INFERENCE.md) for rep
 
 See [interleave queue depths in memory benchmarks](CONCURRENT_INFERENCE.md) for reproduction steps.
 
+See [measure ordered request delivery latency](CONCURRENT_INFERENCE.md) for reproduction steps.
+

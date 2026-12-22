@@ -32,7 +32,7 @@ def decode_one(model, features, *, beam_size=3, max_new_tokens=8,
     return {'greedy': asdict(greedy), 'beam': asdict(beam), 'cache': stats}
 
 
-def iter_decode(model, feature_rows, *, workers=4, max_pending=None, **decode_options):
+def iter_decode(model, feature_rows, *, workers=4, max_pending=None, on_latency_ns=None, **decode_options):
     """Yield ordered predictions with a bounded window of submitted requests."""
     if not isinstance(model, SpatialCaptionRNN):
         raise ValueError('Concurrent decoding requires a spatial model')
@@ -46,17 +46,22 @@ def iter_decode(model, feature_rows, *, workers=4, max_pending=None, **decode_op
     with ThreadPoolExecutor(max_workers=workers) as pool:
         def submit(row):
             # Some input streams refill the same NumPy buffer on every pull.
-            return pool.submit(decode_one, model, np.array(row, copy=True), **decode_options)
+            started = perf_counter_ns() if on_latency_ns is not None else 0
+            return pool.submit(decode_one, model, np.array(row, copy=True), **decode_options), started
         pending = deque()
         try:
             for row in islice(rows, max_pending):
                 pending.append(submit(row))
             while pending:
-                yield pending.popleft().result()
+                future, started = pending.popleft()
+                result = future.result()
+                if on_latency_ns is not None:
+                    on_latency_ns(perf_counter_ns() - started)
+                yield result
                 for row in islice(rows, 1):
                     pending.append(submit(row))
         finally:
-            for future in pending:
+            for future, _ in pending:
                 future.cancel()
 
 

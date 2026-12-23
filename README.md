@@ -130,3 +130,5 @@ See [interleave queue depths in memory benchmarks](CONCURRENT_INFERENCE.md) for 
 
 See [measure ordered request delivery latency](CONCURRENT_INFERENCE.md) for reproduction steps.
 
+See [summarize tail latency across benchmark runs](CONCURRENT_INFERENCE.md) for reproduction steps.
+

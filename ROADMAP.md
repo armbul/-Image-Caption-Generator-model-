@@ -83,3 +83,5 @@ December 22 update. Interleave queue depths in memory benchmarks. See [the featu
 
 December 23 update. Measure ordered request delivery latency. See [the feature guide](CONCURRENT_INFERENCE.md) for results and next steps.
 
+December 24 update. Summarize tail latency across benchmark runs. See [the guide](CONCURRENT_INFERENCE.md) for results and next steps.
+

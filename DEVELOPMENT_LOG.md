@@ -256,3 +256,7 @@ The comparison rotates which depth runs first in each repetition and records the
 
 The Linux probe measures each request from its input snapshot through ordered delivery. This includes queue time and waiting for earlier results. Run the existing probe with `--requests 250 --compare-windows 4 128`. On one synthetic run per depth, median and p95 were 4.38 and 7.19 ms at depth 4, and 132.96 and 236.48 ms at depth 128. Outputs matched and 80 tests passed. These timings include consumer pacing, and the probe stores one timing sample per request for exact quantiles. Next repeat the comparison and report the spread.
 
+## 2026-12-24 Summarize tail latency across benchmark runs
+
+Run the Linux probe with `--requests 150 --repetitions 3 --compare-windows 4 128`. The summary gives the median and range of the individual runs’ p95 delivery latencies. Depth 4 had a median p95 of 10.97 ms (9.67 to 13.79), and depth 128 had 180.50 ms (177.95 to 211.73). All ordered outputs matched and 80 tests passed. This is a per-run summary on one synthetic host. Next measure decode time separately from ordered delivery.
+

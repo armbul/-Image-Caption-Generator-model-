@@ -30,6 +30,9 @@ class ConcurrentDecodeTests(unittest.TestCase):
         self.assertGreater(min(times), 0)
         self.assertEqual(report['elapsed_range_ms'], [min(times), max(times)])
         self.assertAlmostEqual(report['median_elapsed_ms'], sum(times) / 2)
+        p95 = [run['p95_request_ms'] for run in report['runs']]
+        self.assertEqual(report['request_p95_range_ms'], [min(p95), max(p95)])
+        self.assertAlmostEqual(report['median_request_p95_ms'], sum(p95) / 2)
 
     @unittest.skipUnless(__import__('sys').platform == 'linux', 'Linux RSS units')
     def test_memory_probe_preserves_digest_across_windows(self):

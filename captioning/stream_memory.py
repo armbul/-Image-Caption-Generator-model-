@@ -55,7 +55,10 @@ def summarize(runs):
         raise RuntimeError('Fresh process runs produced different result digests')
     peaks = [run['peak_after_kib'] for run in runs]
     times = [run['elapsed_ms'] for run in runs]
+    request_p95 = [run['p95_request_ms'] for run in runs]
     return {'runs': runs, 'peak_range_kib': [min(peaks), max(peaks)],
+            'request_p95_range_ms': [min(request_p95), max(request_p95)],
+            'median_request_p95_ms': median(request_p95),
             'elapsed_range_ms': [min(times), max(times)], 'median_elapsed_ms': median(times),
             'median_peak_kib': median(peaks)}
 

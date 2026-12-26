@@ -85,3 +85,5 @@ December 23 update. Measure ordered request delivery latency. See [the feature g
 
 December 24 update. Summarize tail latency across benchmark runs. See [the guide](CONCURRENT_INFERENCE.md) for results and next steps.
 
+December 27 update. See [measure decode time inside each worker](CONCURRENT_INFERENCE.md).
+

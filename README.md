@@ -132,3 +132,5 @@ See [measure ordered request delivery latency](CONCURRENT_INFERENCE.md) for repr
 
 See [summarize tail latency across benchmark runs](CONCURRENT_INFERENCE.md) for reproduction steps.
 
+See [measure decode time inside each worker](CONCURRENT_INFERENCE.md) for reproduction steps.
+

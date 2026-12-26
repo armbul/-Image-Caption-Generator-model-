@@ -24,14 +24,16 @@ def probe(model, features, *, requests, workers, max_pending):
     rows = (features[index % len(features)] for index in range(requests))
     started = perf_counter_ns()
     latencies = []
+    decode_times = []
     for result in iter_decode(model, rows, workers=workers, max_pending=max_pending,
-                              on_latency_ns=latencies.append):
+                              on_latency_ns=latencies.append, on_decode_ns=decode_times.append):
         receipt.update(json.dumps(result, sort_keys=True).encode() + b'\n')
     elapsed = (perf_counter_ns() - started) / 1_000_000
     latencies.sort()
     return {'requests': requests, 'workers': workers, 'max_pending': max_pending,
             'elapsed_ms': elapsed,
             'median_request_ms': median(latencies) / 1_000_000,
+            'median_decode_ms': median(decode_times) / 1_000_000,
             'p95_request_ms': latencies[(95 * len(latencies) + 99) // 100 - 1] / 1_000_000,
             'peak_before_kib': before,
             'peak_after_kib': resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,

@@ -81,3 +81,7 @@ The Linux probe measures each request from its input snapshot through ordered de
 ## Summarize tail latency across benchmark runs
 
 Run the Linux probe with `--requests 150 --repetitions 3 --compare-windows 4 128`. The summary gives the median and range of the individual runs’ p95 delivery latencies. Depth 4 had a median p95 of 10.97 ms (9.67 to 13.79), and depth 128 had 180.50 ms (177.95 to 211.73). All ordered outputs matched and 80 tests passed. This is a per-run summary on one synthetic host. Next measure decode time separately from ordered delivery.
+
+## Measure decode time inside each worker
+
+Run the probe above with `--requests 150 --compare-windows 4 128`. The optional timing callback reports wall time inside the decoder, excluding time spent waiting for a worker or earlier output. Median decode and delivery times were 1.62 and 6.94 ms at depth 4, and 1.55 and 190.34 ms at depth 128. Outputs matched and 80 tests passed. This is a synthetic run on one host. Next repeat with different worker counts.

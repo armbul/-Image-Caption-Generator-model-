@@ -32,7 +32,8 @@ def decode_one(model, features, *, beam_size=3, max_new_tokens=8,
     return {'greedy': asdict(greedy), 'beam': asdict(beam), 'cache': stats}
 
 
-def iter_decode(model, feature_rows, *, workers=4, max_pending=None, on_latency_ns=None, **decode_options):
+def iter_decode(model, feature_rows, *, workers=4, max_pending=None, on_latency_ns=None,
+                on_decode_ns=None, **decode_options):
     """Yield ordered predictions with a bounded window of submitted requests."""
     if not isinstance(model, SpatialCaptionRNN):
         raise ValueError('Concurrent decoding requires a spatial model')
@@ -44,10 +45,18 @@ def iter_decode(model, feature_rows, *, workers=4, max_pending=None, on_latency_
         raise ValueError('max_pending must be a positive integer')
     rows = iter(feature_rows)
     with ThreadPoolExecutor(max_workers=workers) as pool:
+        def timed_decode(features):
+            started = perf_counter_ns()
+            result = decode_one(model, features, **decode_options)
+            return result, perf_counter_ns() - started
+
         def submit(row):
             # Some input streams refill the same NumPy buffer on every pull.
             started = perf_counter_ns() if on_latency_ns is not None else 0
-            return pool.submit(decode_one, model, np.array(row, copy=True), **decode_options), started
+            features = np.array(row, copy=True)
+            future = (pool.submit(timed_decode, features) if on_decode_ns is not None
+                      else pool.submit(decode_one, model, features, **decode_options))
+            return future, started
         pending = deque()
         try:
             for row in islice(rows, max_pending):
@@ -57,6 +66,9 @@ def iter_decode(model, feature_rows, *, workers=4, max_pending=None, on_latency_
                 result = future.result()
                 if on_latency_ns is not None:
                     on_latency_ns(perf_counter_ns() - started)
+                if on_decode_ns is not None:
+                    result, elapsed = result
+                    on_decode_ns(elapsed)
                 yield result
                 for row in islice(rows, 1):
                     pending.append(submit(row))

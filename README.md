@@ -134,3 +134,5 @@ See [summarize tail latency across benchmark runs](CONCURRENT_INFERENCE.md) for 
 
 See [measure decode time inside each worker](CONCURRENT_INFERENCE.md) for reproduction steps.
 
+See [compare decoder worker counts at fixed queue depth](CONCURRENT_INFERENCE.md) for reproduction steps.
+

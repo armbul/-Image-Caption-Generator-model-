@@ -87,3 +87,5 @@ December 24 update. Summarize tail latency across benchmark runs. See [the guide
 
 December 27 update. See [measure decode time inside each worker](CONCURRENT_INFERENCE.md).
 
+December 28 update. See [compare decoder worker counts at fixed queue depth](CONCURRENT_INFERENCE.md).
+

@@ -65,11 +65,11 @@ def summarize(runs):
             'median_peak_kib': median(peaks)}
 
 
-def compare_windows(args, windows):
+def compare_windows(args, windows, *, setting_name='max_pending'):
     settings = {}
     for size in windows:
         setting = copy(args)
-        setting.max_pending = size
+        setattr(setting, setting_name, size)
         settings[str(size)] = setting
     samples = {key: [] for key in settings}
     keys = list(settings)
@@ -83,7 +83,7 @@ def compare_windows(args, windows):
     reports = {key: summarize(runs) for key, runs in samples.items()}
     digests = {report['runs'][0]['result_digest'] for report in reports.values()}
     if len(digests) != 1:
-        raise RuntimeError('Queue depths produced different result digests')
+        raise RuntimeError('Benchmark settings produced different result digests')
     return {'result_digest': digests.pop(), 'execution_order': order, 'windows': reports}
 
 
@@ -95,14 +95,21 @@ def main():
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--max-pending', type=int, default=4)
     parser.add_argument('--repetitions', type=int, default=1)
-    parser.add_argument('--compare-windows', type=int, nargs='+')
+    comparison = parser.add_mutually_exclusive_group()
+    comparison.add_argument('--compare-windows', type=int, nargs='+')
+    comparison.add_argument('--compare-workers', type=int, nargs='+')
     args = parser.parse_args()
     if args.repetitions < 1:
         parser.error('--repetitions must be positive')
-    if args.compare_windows:
-        if min(args.compare_windows) < 1 or len(set(args.compare_windows)) != len(args.compare_windows):
-            parser.error('--compare-windows requires positive, distinct depths')
-        print(json.dumps(compare_windows(args, args.compare_windows), indent=2))
+    sizes = args.compare_windows or args.compare_workers
+    if sizes:
+        if min(sizes) < 1 or len(set(sizes)) != len(sizes):
+            parser.error('Comparison requires positive, distinct settings')
+        setting = 'workers' if args.compare_workers else 'max_pending'
+        report = compare_windows(args, sizes, setting_name=setting)
+        if args.compare_workers:
+            report['worker_counts'] = report.pop('windows')
+        print(json.dumps(report, indent=2))
         return
     if args.repetitions > 1:
         print(json.dumps(repeat_probe(args), indent=2))

@@ -85,3 +85,7 @@ Run the Linux probe with `--requests 150 --repetitions 3 --compare-windows 4 128
 ## Measure decode time inside each worker
 
 Run the probe above with `--requests 150 --compare-windows 4 128`. The optional timing callback reports wall time inside the decoder, excluding time spent waiting for a worker or earlier output. Median decode and delivery times were 1.62 and 6.94 ms at depth 4, and 1.55 and 190.34 ms at depth 128. Outputs matched and 80 tests passed. This is a synthetic run on one host. Next repeat with different worker counts.
+
+## Compare decoder worker counts at fixed queue depth
+
+Run the existing Linux probe with `--requests 150 --max-pending 4 --compare-workers 1 4`. The parent keeps queue depth fixed and creates a fresh process for each worker count, checking that ordered output digests agree. In one synthetic comparison, 1 worker took 238.65 ms with 9.01 ms p95 delivery, and 4 took 367.69 ms with 24.54 ms p95 delivery. Digests matched and 80 tests passed. One sample per setting gives no general scaling estimate. Next repeat with more worker counts and report variation.

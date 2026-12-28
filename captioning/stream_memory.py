@@ -58,9 +58,12 @@ def summarize(runs):
     peaks = [run['peak_after_kib'] for run in runs]
     times = [run['elapsed_ms'] for run in runs]
     request_p95 = [run['p95_request_ms'] for run in runs]
+    decode_medians = [run['median_decode_ms'] for run in runs]
     return {'runs': runs, 'peak_range_kib': [min(peaks), max(peaks)],
             'request_p95_range_ms': [min(request_p95), max(request_p95)],
             'median_request_p95_ms': median(request_p95),
+            'median_decode_ms': median(decode_medians),
+            'decode_median_range_ms': [min(decode_medians), max(decode_medians)],
             'elapsed_range_ms': [min(times), max(times)], 'median_elapsed_ms': median(times),
             'median_peak_kib': median(peaks)}
 

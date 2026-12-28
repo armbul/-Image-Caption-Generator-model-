@@ -268,3 +268,7 @@ Run the probe above with `--requests 150 --compare-windows 4 128`. The optional 
 
 Run the existing Linux probe with `--requests 150 --max-pending 4 --compare-workers 1 4`. The parent keeps queue depth fixed and creates a fresh process for each worker count, checking that ordered output digests agree. In one synthetic comparison, 1 worker took 238.65 ms with 9.01 ms p95 delivery, and 4 took 367.69 ms with 24.54 ms p95 delivery. Digests matched and 80 tests passed. One sample per setting gives no general scaling estimate. Next repeat with more worker counts and report variation.
 
+## 2026-12-29 Report decode timing variation across repetitions
+
+Run the Linux probe with `--requests 150 --repetitions 3 --max-pending 4 --compare-workers 1 4`. The summary reports the median and range of per-run decode medians. On this synthetic host, one worker measured 1.024 ms (1.013 to 1.069), and four workers measured 1.087 ms (1.071 to 1.162). All six output digests matched and 80 tests passed. These are decoder wall times on one host. Next compare stream throughput across fixture sizes.
+

@@ -89,3 +89,5 @@ December 27 update. See [measure decode time inside each worker](CONCURRENT_INFE
 
 December 28 update. See [compare decoder worker counts at fixed queue depth](CONCURRENT_INFERENCE.md).
 
+December 29 update. See [report decode timing variation across repetitions](CONCURRENT_INFERENCE.md).
+

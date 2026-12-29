@@ -91,3 +91,5 @@ December 28 update. See [compare decoder worker counts at fixed queue depth](CON
 
 December 29 update. See [report decode timing variation across repetitions](CONCURRENT_INFERENCE.md).
 
+December 30 update. See [report stream throughput across request counts](CONCURRENT_INFERENCE.md).
+

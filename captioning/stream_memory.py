@@ -32,6 +32,7 @@ def probe(model, features, *, requests, workers, max_pending):
     latencies.sort()
     return {'requests': requests, 'workers': workers, 'max_pending': max_pending,
             'elapsed_ms': elapsed,
+            'requests_per_second': requests * 1000 / elapsed,
             'median_request_ms': median(latencies) / 1_000_000,
             'median_decode_ms': median(decode_times) / 1_000_000,
             'p95_request_ms': latencies[(95 * len(latencies) + 99) // 100 - 1] / 1_000_000,
@@ -57,9 +58,12 @@ def summarize(runs):
         raise RuntimeError('Fresh process runs produced different result digests')
     peaks = [run['peak_after_kib'] for run in runs]
     times = [run['elapsed_ms'] for run in runs]
+    rates = [run['requests_per_second'] for run in runs]
     request_p95 = [run['p95_request_ms'] for run in runs]
     decode_medians = [run['median_decode_ms'] for run in runs]
     return {'runs': runs, 'peak_range_kib': [min(peaks), max(peaks)],
+            'throughput_range_rps': [min(rates), max(rates)],
+            'median_throughput_rps': median(rates),
             'request_p95_range_ms': [min(request_p95), max(request_p95)],
             'median_request_p95_ms': median(request_p95),
             'median_decode_ms': median(decode_medians),

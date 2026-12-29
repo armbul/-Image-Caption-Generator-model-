@@ -272,3 +272,7 @@ Run the existing Linux probe with `--requests 150 --max-pending 4 --compare-work
 
 Run the Linux probe with `--requests 150 --repetitions 3 --max-pending 4 --compare-workers 1 4`. The summary reports the median and range of per-run decode medians. On this synthetic host, one worker measured 1.024 ms (1.013 to 1.069), and four workers measured 1.087 ms (1.071 to 1.162). All six output digests matched and 80 tests passed. These are decoder wall times on one host. Next compare stream throughput across fixture sizes.
 
+## 2026-12-30 Report stream throughput across request counts
+
+Throughput divides completed requests by full stream time and reports the median and range across repetitions. Run the Linux probe with `--requests 75 --repetitions 3`, then with `--requests 300 --repetitions 3`. With four workers and four pending slots, median throughput was 709 and 861 requests per second, respectively. All 80 tests passed. Each run cycles the same synthetic fixture. This is a stream-length comparison on one host. Next vary the actual fixture size.
+

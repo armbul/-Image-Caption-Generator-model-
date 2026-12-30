@@ -93,3 +93,5 @@ December 29 update. See [report decode timing variation across repetitions](CONC
 
 December 30 update. See [report stream throughput across request counts](CONCURRENT_INFERENCE.md).
 
+December 31 update. See [control fixture rows in streaming benchmarks](CONCURRENT_INFERENCE.md).
+

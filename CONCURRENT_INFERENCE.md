@@ -97,3 +97,7 @@ Run the Linux probe with `--requests 150 --repetitions 3 --max-pending 4 --compa
 ## Report stream throughput across request counts
 
 Throughput divides completed requests by full stream time and reports the median and range across repetitions. Run the Linux probe with `--requests 75 --repetitions 3`, then with `--requests 300 --repetitions 3`. With four workers and four pending slots, median throughput was 709 and 861 requests per second, respectively. All 80 tests passed. Each run cycles the same synthetic fixture. This is a stream-length comparison on one host. Next vary the actual fixture size.
+
+## Control fixture rows in streaming benchmarks
+
+Run the Linux probe with `--requests 150 --repetitions 3 --fixture-rows 1`, then repeat with `--fixture-rows 2`. The CLI cycles the first N test rows and records how many rows were actually used. It rejects counts greater than the test split. Median throughput with four workers and four pending slots was 807.8 and 819.9 requests per second on this host. The synthetic runs verify output equality within each setting. All 80 tests passed. Next test a larger fixture.

@@ -140,3 +140,5 @@ See [report decode timing variation across repetitions](CONCURRENT_INFERENCE.md)
 
 See [report stream throughput across request counts](CONCURRENT_INFERENCE.md) for reproduction steps.
 
+See [control fixture rows in streaming benchmarks](CONCURRENT_INFERENCE.md) for reproduction steps.
+

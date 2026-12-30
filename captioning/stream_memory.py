@@ -31,6 +31,7 @@ def probe(model, features, *, requests, workers, max_pending):
     elapsed = (perf_counter_ns() - started) / 1_000_000
     latencies.sort()
     return {'requests': requests, 'workers': workers, 'max_pending': max_pending,
+            'fixture_rows_used': min(requests, len(features)),
             'elapsed_ms': elapsed,
             'requests_per_second': requests * 1000 / elapsed,
             'median_request_ms': median(latencies) / 1_000_000,
@@ -46,6 +47,8 @@ def run_probe_process(args):
                '--checkpoint', args.checkpoint, '--manifest', args.manifest,
                '--requests', str(args.requests), '--workers', str(args.workers),
                '--max-pending', str(args.max_pending)]
+    if getattr(args, 'fixture_rows', None) is not None:
+        command.extend(['--fixture-rows', str(args.fixture_rows)])
     return json.loads(subprocess.check_output(command, text=True))
 
 
@@ -99,6 +102,7 @@ def main():
     parser.add_argument('--checkpoint', required=True)
     parser.add_argument('--manifest', required=True)
     parser.add_argument('--requests', type=int, default=1000)
+    parser.add_argument('--fixture-rows', type=int)
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--max-pending', type=int, default=4)
     parser.add_argument('--repetitions', type=int, default=1)
@@ -106,6 +110,8 @@ def main():
     comparison.add_argument('--compare-windows', type=int, nargs='+')
     comparison.add_argument('--compare-workers', type=int, nargs='+')
     args = parser.parse_args()
+    if args.fixture_rows is not None and args.fixture_rows < 1:
+        parser.error('--fixture-rows must be positive')
     if args.repetitions < 1:
         parser.error('--repetitions must be positive')
     sizes = args.compare_windows or args.compare_workers
@@ -122,6 +128,10 @@ def main():
         print(json.dumps(repeat_probe(args), indent=2))
         return
     features, _ = load_dataset(args.manifest).partition('test')
+    if args.fixture_rows is not None:
+        if args.fixture_rows > len(features):
+            parser.error('--fixture-rows exceeds the test split')
+        features = features[:args.fixture_rows]
     report = probe(SpatialCaptionRNN.load(args.checkpoint), features,
                    requests=args.requests, workers=args.workers, max_pending=args.max_pending)
     print(json.dumps(report, indent=2))

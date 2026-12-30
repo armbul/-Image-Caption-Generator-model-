@@ -50,6 +50,7 @@ class ConcurrentDecodeTests(unittest.TestCase):
         self.assertEqual(serial['result_digest'], parallel['result_digest'])
         self.assertGreaterEqual(parallel['peak_after_kib'], parallel['peak_before_kib'])
         self.assertEqual(parallel['requests'], 6)
+        self.assertEqual(parallel['fixture_rows_used'], min(6, len(self.rows)))
         self.assertGreater(parallel['median_request_ms'], 0)
         self.assertGreater(parallel['median_decode_ms'], 0)
         self.assertLessEqual(parallel['median_decode_ms'], parallel['median_request_ms'])

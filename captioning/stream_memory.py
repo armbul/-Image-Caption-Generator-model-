@@ -49,6 +49,8 @@ def run_probe_process(args):
                '--max-pending', str(args.max_pending)]
     if getattr(args, 'fixture_rows', None) is not None:
         command.extend(['--fixture-rows', str(args.fixture_rows)])
+    if getattr(args, 'fixture_offset', 0):
+        command.extend(['--fixture-offset', str(args.fixture_offset)])
     return json.loads(subprocess.check_output(command, text=True))
 
 
@@ -103,6 +105,7 @@ def main():
     parser.add_argument('--manifest', required=True)
     parser.add_argument('--requests', type=int, default=1000)
     parser.add_argument('--fixture-rows', type=int)
+    parser.add_argument('--fixture-offset', type=int, default=0)
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--max-pending', type=int, default=4)
     parser.add_argument('--repetitions', type=int, default=1)
@@ -110,6 +113,8 @@ def main():
     comparison.add_argument('--compare-windows', type=int, nargs='+')
     comparison.add_argument('--compare-workers', type=int, nargs='+')
     args = parser.parse_args()
+    if args.fixture_offset < 0:
+        parser.error('--fixture-offset must be nonnegative')
     if args.fixture_rows is not None and args.fixture_rows < 1:
         parser.error('--fixture-rows must be positive')
     if args.repetitions < 1:
@@ -128,12 +133,16 @@ def main():
         print(json.dumps(repeat_probe(args), indent=2))
         return
     features, _ = load_dataset(args.manifest).partition('test')
+    if args.fixture_offset >= len(features):
+        parser.error('--fixture-offset is outside the test split')
+    features = features[args.fixture_offset:]
     if args.fixture_rows is not None:
         if args.fixture_rows > len(features):
             parser.error('--fixture-rows exceeds the test split')
         features = features[:args.fixture_rows]
     report = probe(SpatialCaptionRNN.load(args.checkpoint), features,
                    requests=args.requests, workers=args.workers, max_pending=args.max_pending)
+    report['fixture_offset'] = args.fixture_offset
     print(json.dumps(report, indent=2))
 
 

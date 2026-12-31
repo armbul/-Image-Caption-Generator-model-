@@ -18,11 +18,14 @@ class ConcurrentDecodeTests(unittest.TestCase):
             checkpoint = str(Path(folder) / 'model.npz')
             self.model.save(checkpoint)
             matrix = compare_windows(Namespace(checkpoint=checkpoint, manifest=str(manifest),
-                                               requests=3, workers=1, repetitions=2), [1, 4])
+                                               requests=3, workers=1, repetitions=2,
+                                               fixture_offset=1, fixture_rows=1), [1, 4])
         self.assertEqual(list(matrix['windows']), ['1', '4'])
         self.assertEqual(matrix['execution_order'], [1, 4, 4, 1])
         report = matrix['windows']['4']
         self.assertTrue(all(run['max_pending'] == 4 for run in report['runs']))
+        self.assertTrue(all(run['fixture_offset'] == 1 and run['fixture_rows_used'] == 1
+                            for run in report['runs']))
         self.assertEqual(len(report['runs']), 2)
         peaks = [run['peak_after_kib'] for run in report['runs']]
         self.assertEqual(report['peak_range_kib'], [min(peaks), max(peaks)])

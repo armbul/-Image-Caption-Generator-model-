@@ -95,3 +95,5 @@ December 30 update. See [report stream throughput across request counts](CONCURR
 
 December 31 update. See [control fixture rows in streaming benchmarks](CONCURRENT_INFERENCE.md).
 
+January 1 update. See [select a test fixture starting row](CONCURRENT_INFERENCE.md).
+

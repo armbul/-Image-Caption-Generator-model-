@@ -142,3 +142,5 @@ See [report stream throughput across request counts](CONCURRENT_INFERENCE.md) fo
 
 See [control fixture rows in streaming benchmarks](CONCURRENT_INFERENCE.md) for reproduction steps.
 
+See [select a test fixture starting row](CONCURRENT_INFERENCE.md) for reproduction steps.
+

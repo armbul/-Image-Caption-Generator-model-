@@ -1,5 +1,6 @@
 """Measure peak process RSS while consuming synthetic caption requests on Linux."""
 import argparse
+import numpy as np
 from copy import copy
 import hashlib
 import json
@@ -29,6 +30,11 @@ def probe(model, features, *, requests, workers, max_pending):
                               on_latency_ns=latencies.append, on_decode_ns=decode_times.append):
         receipt.update(json.dumps(result, sort_keys=True).encode() + b'\n')
     elapsed = (perf_counter_ns() - started) / 1_000_000
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    fixture_receipt = hashlib.sha256()
+    for index in range(min(requests, len(features))):
+        row = np.asarray(features[index], dtype='<f8')
+        fixture_receipt.update(str(row.shape).encode('ascii') + b':' + row.tobytes())
     latencies.sort()
     return {'requests': requests, 'workers': workers, 'max_pending': max_pending,
             'fixture_rows_used': min(requests, len(features)),
@@ -38,7 +44,8 @@ def probe(model, features, *, requests, workers, max_pending):
             'median_decode_ms': median(decode_times) / 1_000_000,
             'p95_request_ms': latencies[(95 * len(latencies) + 99) // 100 - 1] / 1_000_000,
             'peak_before_kib': before,
-            'peak_after_kib': resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+            'peak_after_kib': peak,
+            'fixture_digest': fixture_receipt.hexdigest(),
             'result_digest': receipt.hexdigest()}
 
 
@@ -59,6 +66,8 @@ def repeat_probe(args):
 
 
 def summarize(runs):
+    if len({run['fixture_digest'] for run in runs}) != 1:
+        raise RuntimeError('Fresh process runs used different fixtures')
     if len({run['result_digest'] for run in runs}) != 1:
         raise RuntimeError('Fresh process runs produced different result digests')
     peaks = [run['peak_after_kib'] for run in runs]
@@ -94,6 +103,8 @@ def compare_windows(args, windows, *, setting_name='max_pending'):
             order.append(int(key))
     reports = {key: summarize(runs) for key, runs in samples.items()}
     digests = {report['runs'][0]['result_digest'] for report in reports.values()}
+    if len({report['runs'][0]['fixture_digest'] for report in reports.values()}) != 1:
+        raise RuntimeError('Benchmark settings used different fixtures')
     if len(digests) != 1:
         raise RuntimeError('Benchmark settings produced different result digests')
     return {'result_digest': digests.pop(), 'execution_order': order, 'windows': reports}

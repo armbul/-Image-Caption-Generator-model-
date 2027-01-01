@@ -105,3 +105,7 @@ Run the Linux probe with `--requests 150 --repetitions 3 --fixture-rows 1`, then
 ## Select a test fixture starting row
 
 Use `--requests 150 --fixture-rows 1 --fixture-offset 0 --repetitions 2`, then use offset 1. The offset is zero-based and reported in each child result. The loader rejects offsets outside the test split. On this synthetic host, median rates were 513.8 and 478.3 requests per second. Digests matched within repetitions and differed between the selected rows. All 80 tests passed. Next compare larger contiguous slices.
+
+## Verify fixture identity across benchmark runs
+
+The probe fingerprints the ordered fixture rows actually used, independently of the output digest. It hashes row shapes and canonical float64 bytes after timing, so fingerprinting stays outside the measured interval. Run with `--requests 150 --fixture-rows 2 --compare-workers 1 4`. Both synthetic settings shared fixture and output digests and measured 517 and 497 requests per second on this host. All 80 tests passed. Next record checkpoint identity alongside fixture identity.

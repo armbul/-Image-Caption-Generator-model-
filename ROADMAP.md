@@ -97,3 +97,5 @@ December 31 update. See [control fixture rows in streaming benchmarks](CONCURREN
 
 January 1 update. See [select a test fixture starting row](CONCURRENT_INFERENCE.md).
 
+January 2 update. See [verify fixture identity across benchmark runs](CONCURRENT_INFERENCE.md).
+

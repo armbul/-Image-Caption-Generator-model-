@@ -144,3 +144,5 @@ See [control fixture rows in streaming benchmarks](CONCURRENT_INFERENCE.md) for 
 
 See [select a test fixture starting row](CONCURRENT_INFERENCE.md) for reproduction steps.
 
+See [verify fixture identity across benchmark runs](CONCURRENT_INFERENCE.md) for reproduction steps.
+
